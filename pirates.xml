@@ -1,50 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>3D Pirate Relationship Network</title>
-  <style>
-    body { margin: 0; background-color: #000011; overflow: hidden; font-family: sans-serif; }
-  </style>
-  <!-- Load 3d-force-graph from a free CDN -->
-  <script src="https://unpkg.com"></script>
-</head>
-<body>
-  <div id="3d-graph"></div>
-
-  <script>
-    // 1. Fetch the XML file
-    fetch('pirates.xml')
-      .then(response => response.text())
-      .then(xmlText => {
-        // 2. Parse the XML using built-in browser tools
-        const parser = new DOMParser();
-        const xmlDoc = parser.parseFromString(xmlText, "text/xml");
-
-        // 3. Extract Nodes
-        const nodes = Array.from(xmlDoc.getElementsByTagName('node')).map(el => ({
-          id: el.getAttribute('id'),
-          name: el.getAttribute('name'),
-          group: el.getAttribute('group')
-        }));
-
-        // 4. Extract Links
-        const links = Array.from(xmlDoc.getElementsByTagName('link')).map(el => ({
-          source: el.getAttribute('source'),
-          target: el.getAttribute('target'),
-          relation: el.getAttribute('relation')
-        }));
-
-        // 5. Render the 3D Graph
-        const Graph = ForceGraph3D()
-          (document.getElementById('3d-graph'))
-          .graphData({ nodes, links })
-          .nodeLabel('name') // Show name on hover
-          .nodeAutoColorBy('group') // Color-code Captains vs. Ships
-          .linkLabel('relation') // Show relationship on hover
-          .linkDirectionalArrowLength(3.5) // Add arrows showing direction
-          .linkDirectionalArrowRelPos(1);
-      });
-  </script>
-</body>
-</html>
+<network>
+  <nodes>
+    <node id="blackbeard" name="Edward 'Blackbeard' Teach" group="Captain" />
+    <node id="hornigold" name="Benjamin Hornigold" group="Captain" />
+    <node id="q revenge" name="Queen Anne's Revenge" group="Ship" />
+  </nodes>
+  <links>
+    <link source="hornigold" target="blackbeard" relation="Mentored" />
+    <link source="blackbeard" target="q revenge" relation="Captained" />
+  </links>
+</network>
