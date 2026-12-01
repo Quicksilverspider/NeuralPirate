@@ -2,118 +2,69 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <!-- Prevent browser pinch-zooming so 3D pinch-zoom works properly -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D Pirate Network</title>
+  <title>3D Pirate Relationship Network</title>
   <style>
-    body { 
-      margin: 0; 
-      background-color: #000011; 
-      overflow: hidden; 
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      touch-action: none; /* Prevents pull-to-refresh and page scrolling */
-    }
-    
-    /* Mobile-friendly Bottom Info Card */
-    #info-card {
-      position: fixed;
-      bottom: -250px; /* Hidden by default */
-      left: 0;
-      right: 0;
-      background: rgba(15, 23, 42, 0.95);
-      color: #f8fafc;
-      padding: 20px;
-      border-top: 1px solid #334155;
-      border-radius: 16px 16px 0 0;
-      transition: bottom 0.3s ease;
-      z-index: 10;
-      box-shadow: 0 -4px 20px rgba(0,0,0,0.5);
-    }
-    #info-card.visible {
-      bottom: 0;
-    }
-    #close-btn {
-      float: right;
-      background: #334155;
-      color: white;
-      border: none;
-      border-radius: 50%;
-      width: 28px;
-      height: 28px;
-      font-size: 16px;
-    }
-    h3 { margin: 0 0 6px 0; font-size: 1.2rem; }
-    p { margin: 4px 0; color: #94a3b8; font-size: 0.95rem; }
+    body { margin: 0; background-color: #000011; overflow: hidden; font-family: sans-serif; color: white; }
+    #status { position: fixed; top: 15px; left: 15px; background: rgba(200, 0, 0, 0.85); padding: 12px; border-radius: 8px; z-index: 99; display: none; max-width: 90%; }
   </style>
-  <script src="https://unpkg.com"></script>
+  <!-- Pinned jsDelivr CDN link -->
+  <script src="https://jsdelivr.net"></script>
 </head>
 <body>
+  <div id="status"></div>
   <div id="3d-graph"></div>
 
-  <!-- Slide-up drawer for smartphone taps -->
-  <div id="info-card">
-    <button id="close-btn" onclick="closeCard()">✕</button>
-    <h3 id="card-title">Pirate Name</h3>
-    <p id="card-group">Role</p>
-    <p id="card-links">Connections</p>
-  </div>
-
   <script>
-    const card = document.getElementById('info-card');
-    function closeCard() { card.classList.remove('visible'); }
+    const statusBox = document.getElementById('status');
+    function showError(msg) {
+      statusBox.style.display = 'block';
+      statusBox.innerText = "Error: " + msg;
+    }
 
-    fetch('pirates.xml')
-      .then(res => res.text())
-      .then(xmlText => {
-        const xmlDoc = new DOMParser().parseFromString(xmlText, "text/xml");
+    // Check if the 3D library actually loaded
+    if (typeof ForceGraph3D === 'undefined') {
+      showError("The 3D library failed to load. Check your internet connection or script URL.");
+    } else {
+      fetch('pirates.xml')
+        .then(response => {
+          if (!response.ok) throw new Error(`Could not find pirates.xml (HTTP ${response.status})`);
+          return response.text();
+        })
+        .then(xmlText => {
+          const parser = new DOMParser();
+          const xmlDoc = parser.parseFromString(xmlText, "text/xml");
 
-        const nodes = Array.from(xmlDoc.getElementsByTagName('node')).map(el => ({
-          id: el.getAttribute('id'),
-          name: el.getAttribute('name'),
-          group: el.getAttribute('group')
-        }));
+          // Check for XML syntax typos
+          const parseError = xmlDoc.querySelector("parsererror");
+          if (parseError) throw new Error("Your pirates.xml file has a formatting/syntax error.");
 
-        const links = Array.from(xmlDoc.getElementsByTagName('link')).map(el => ({
-          source: el.getAttribute('source'),
-          target: el.getAttribute('target'),
-          relation: el.getAttribute('relation')
-        }));
+          const nodes = Array.from(xmlDoc.getElementsByTagName('node')).map(el => ({
+            id: el.getAttribute('id'),
+            name: el.getAttribute('name'),
+            group: el.getAttribute('group')
+          }));
 
-        const Graph = ForceGraph3D()
-          (document.getElementById('3d-graph'))
-          .graphData({ nodes, links })
-          .nodeAutoColorBy('group')
-          .nodeRelSize(6) // Slightly larger spheres for easier finger tapping
-          .linkDirectionalArrowLength(3.5)
-          .linkDirectionalArrowRelPos(1)
-          .cooldownTicks(100) // Stops physics after settling to save phone battery
-          .onBackgroundClick(() => closeCard())
-          .onNodeClick(node => {
-            // 1. Populate and show the bottom drawer
-            document.getElementById('card-title').innerText = node.name;
-            document.getElementById('card-group').innerText = `Category: ${node.group}`;
-            
-            // Find connected links to display in the card
-            const connected = links.filter(l => l.source.id === node.id || l.target.id === node.id);
-            document.getElementById('card-links').innerText = `Connections: ${connected.length}`;
-            card.classList.add('visible');
+          const links = Array.from(xmlDoc.getElementsByTagName('link')).map(el => ({
+            source: el.getAttribute('source'),
+            target: el.getAttribute('target'),
+            relation: el.getAttribute('relation')
+          }));
 
-            // 2. Smoothly fly the camera toward the tapped node
-            const distance = 80;
-            const distRatio = 1 + distance / Math.hypot(node.x, node.y, node.z);
-            Graph.cameraPosition(
-              { x: node.x * distRatio, y: node.y * distRatio, z: node.z * distRatio },
-              node,
-              1000 // 1-second smooth transition
-            );
-          });
+          if (nodes.length === 0) throw new Error("No <node> tags were found in pirates.xml.");
 
-        // Keep the canvas sized properly when rotating the phone
-        window.addEventListener('resize', () => {
-          Graph.width(window.innerWidth);
-          Graph.height(window.innerHeight);
+          ForceGraph3D()(document.getElementById('3d-graph'))
+            .graphData({ nodes, links })
+            .nodeLabel('name')
+            .nodeAutoColorBy('group')
+            .linkLabel('relation')
+            .linkDirectionalArrowLength(3.5)
+            .linkDirectionalArrowRelPos(1);
+        })
+        .catch(err => {
+          showError(err.message + " (Note: If your browser address bar starts with file://, you must use a local server or GitHub Pages).");
         });
-      });
+    }
   </script>
 </body>
 </html>
