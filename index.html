@@ -2,33 +2,62 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>3D Graph Test</title>
-  <style>body { margin: 0; background: #000011; overflow: hidden; }</style>
-  <script src="https://cloudflare.com"></script>
-  <script src="https://jsdelivr.net"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>3D Pirate Relationship Network</title>
+  <style>
+    body { margin: 0; background: #000011; overflow: hidden; font-family: sans-serif; color: white; touch-action: none; }
+    #status { position: fixed; top: 15px; left: 15px; background: rgba(200, 0, 0, 0.85); padding: 12px; border-radius: 8px; z-index: 99; display: none; max-width: 90%; }
+  </style>
 </head>
 <body>
+  <div id="status"></div>
   <div id="3d-graph"></div>
-  <script>
-    window.onerror = function(msg) { alert("Crash: " + msg); };
 
-    const sampleData = {
-      nodes: [
-        { id: "blackbeard", name: "Blackbeard", group: 1 },
-        { id: "hornigold", name: "Benjamin Hornigold", group: 1 },
-        { id: "revenge", name: "Queen Anne's Revenge", group: 2 }
-      ],
-      links: [
-        { source: "hornigold", target: "blackbeard" },
-        { source: "blackbeard", target: "revenge" }
-      ]
-    };
+  <script type="module">
+    import ForceGraph3D from 'https://esm.sh';
 
-    ForceGraph3D()(document.getElementById('3d-graph'))
-      .graphData(sampleData)
-      .nodeLabel('name')
-      .nodeAutoColorBy('group');
+    const statusBox = document.getElementById('status');
+    function showError(msg) {
+      statusBox.style.display = 'block';
+      statusBox.innerText = "Error: " + msg;
+    }
+
+    fetch('pirates.xml')
+      .then(res => {
+        if (!res.ok) throw new Error(`Could not find pirates.xml (HTTP ${res.status})`);
+        return res.text();
+      })
+      .then(xmlText => {
+        const xmlDoc = new DOMParser().parseFromString(xmlText, "text/xml");
+        if (xmlDoc.querySelector("parsererror")) {
+          throw new Error("Your pirates.xml file has a syntax error.");
+        }
+
+        const nodes = Array.from(xmlDoc.getElementsByTagName('node')).map(el => ({
+          id: el.getAttribute('id'),
+          name: el.getAttribute('name'),
+          group: el.getAttribute('group')
+        }));
+
+        const links = Array.from(xmlDoc.getElementsByTagName('link')).map(el => ({
+          source: el.getAttribute('source'),
+          target: el.getAttribute('target'),
+          relation: el.getAttribute('relation')
+        }));
+
+        if (nodes.length === 0) throw new Error("No <node> tags found in pirates.xml.");
+
+        const Graph = new ForceGraph3D(document.getElementById('3d-graph'))
+          .graphData({ nodes, links })
+          .nodeLabel('name')
+          .nodeAutoColorBy('group')
+          .nodeRelSize(6)
+          .linkLabel('relation')
+          .linkDirectionalArrowLength(3.5)
+          .linkDirectionalArrowRelPos(1)
+          .cooldownTicks(100);
+      })
+      .catch(err => showError(err.message));
   </script>
 </body>
 </html>
