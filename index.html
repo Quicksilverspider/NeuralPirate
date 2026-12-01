@@ -5,18 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>3D Pirate Relationship Network</title>
   <style>
-    body { margin: 0; background: #000011; overflow: hidden; font-family: sans-serif; color: white; touch-action: none; }
+    body { margin: 0; background: #000011; overflow: hidden; font-family: -apple-system, sans-serif; color: white; touch-action: none; }
     #status { position: fixed; top: 15px; left: 15px; background: rgba(200, 0, 0, 0.85); padding: 12px; border-radius: 8px; z-index: 99; display: none; max-width: 90%; }
+    #info-card { position: fixed; bottom: -250px; left: 0; right: 0; background: rgba(15, 23, 42, 0.95); padding: 20px; border-top: 1px solid #334155; border-radius: 16px 16px 0 0; transition: bottom 0.3s ease; z-index: 10; }
+    #info-card.visible { bottom: 0; }
+    #close-btn { float: right; background: #334155; color: white; border: none; border-radius: 50%; width: 28px; height: 28px; font-size: 16px; }
+    h3 { margin: 0 0 6px 0; }
+    p { margin: 4px 0; color: #94a3b8; }
   </style>
 </head>
 <body>
   <div id="status"></div>
   <div id="3d-graph"></div>
 
+  <div id="info-card">
+    <button id="close-btn" onclick="document.getElementById('info-card').classList.remove('visible')">✕</button>
+    <h3 id="card-title">Pirate Name</h3>
+    <p id="card-group">Category</p>
+    <p id="card-links">Connections</p>
+  </div>
+
   <script type="module">
-    import ForceGraph3D from 'https://esm.sh';
+    const libUrl = 'https://' + 'esm.sh/' + '3d-force-graph';
+    const { default: ForceGraph3D } = await import(libUrl);
 
     const statusBox = document.getElementById('status');
+    const card = document.getElementById('info-card');
     function showError(msg) {
       statusBox.style.display = 'block';
       statusBox.innerText = "Error: " + msg;
@@ -55,7 +69,28 @@
           .linkLabel('relation')
           .linkDirectionalArrowLength(3.5)
           .linkDirectionalArrowRelPos(1)
-          .cooldownTicks(100);
+          .cooldownTicks(100)
+          .onBackgroundClick(() => card.classList.remove('visible'))
+          .onNodeClick(node => {
+            document.getElementById('card-title').innerText = node.name;
+            document.getElementById('card-group').innerText = `Category: ${node.group || 'Unknown'}`;
+            const connected = links.filter(l => l.source.id === node.id || l.target.id === node.id);
+            document.getElementById('card-links').innerText = `Connections: ${connected.length}`;
+            card.classList.add('visible');
+
+            const distance = 80;
+            const distRatio = 1 + distance / Math.hypot(node.x, node.y, node.z);
+            Graph.cameraPosition(
+              { x: node.x * distRatio, y: node.y * distRatio, z: node.z * distRatio },
+              node,
+              1000
+            );
+          });
+
+        window.addEventListener('resize', () => {
+          Graph.width(window.innerWidth);
+          Graph.height(window.innerHeight);
+        });
       })
       .catch(err => showError(err.message));
   </script>
