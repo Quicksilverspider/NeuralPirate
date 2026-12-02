@@ -208,7 +208,7 @@ openPicker = target => {
   searchAllOnlineSources(defaultQ);
 };
 mSearchBtn.onclick = () => searchAllOnlineSources(mQuery.value);
-mGoogleBtn.onclick = () => window.open("https://google.com" + encodeURIComponent(mQuery.value), "_blank");
+mGoogleBtn.onclick = () => { const p = new URLSearchParams(); p.set("tbm", "isch"); p.set("q", mQuery.value); window.open("https://google.com?" + p.toString(), "_blank"); };
 mQuery.onkeydown = e => { if (e.key === "Enter") searchAllOnlineSources(mQuery.value); };
 mPcBtn.onclick = () => { modal.style.display = "none"; fileInput.click(); };
 
@@ -228,26 +228,23 @@ function loadMediaChain(im, fb, id, key, xmlVal) {
 function buildXmlString() {
   const lt = String.fromCharCode(60);
   const header = lt + '?xml version="1.0" encoding="UTF-8"?>\n' + lt + 'div id="archive">\n';
-  const rows = pirates.map(p => '  ' + lt + 'div\n' + Array.from(p.attributes).map(a => '    ' + a.name + '="' + a.value.replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '"').join("\n") + '>' + lt + '/div>').join("\n\n");
+  const rows = pirates.map(p => {
+    if (!p.getAttribute("class")) p.setAttribute("class", "pirate");
+    return '  ' + lt + 'div\n' + Array.from(p.attributes).map(a => '    ' + a.name + '="' + a.value.replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '"').join("\n") + '>' + lt + '/div>';
+  }).join("\n\n");
   return header + rows + '\n' + lt + '/div>';
 }
 
-saveXmlB.onclick = () => {
-  const blob = new Blob([buildXmlString()], { type: "application/xml" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "pirates.xml"; a.click();
-};
+saveXmlB.onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buildXmlString()], { type: "application/xml" })); a.download = "pirates.xml"; a.click(); };
 
 pushXmlB.onclick = async () => {
   let tok = localStorage.getItem("gh_pat") || prompt("Enter GitHub Personal Access Token (repo scope) to auto-commit pirates.xml:");
   if (!tok) return;
-  localStorage.setItem("gh_pat", tok);
-  pushXmlB.textContent = "PUSHING...";
-  const api = "https://github.com";
-  const hdrs = { Authorization: "token " + tok, "Content-Type": "application/json" };
+  localStorage.setItem("gh_pat", tok); pushXmlB.textContent = "PUSHING...";
+  const api = "https://github.com", hdrs = { Authorization: "token " + tok, "Content-Type": "application/json" };
   try {
     const cur = await fetch(api, { headers: hdrs }).then(r => r.json());
-    const content = btoa(unescape(encodeURIComponent(buildXmlString())));
-    const res = await fetch(api, { method: "PUT", headers: hdrs, body: JSON.stringify({ message: "Update pirates.xml images", content, sha: cur.sha }) });
+    const res = await fetch(api, { method: "PUT", headers: hdrs, body: JSON.stringify({ message: "Update pirates.xml images", content: btoa(unescape(encodeURIComponent(buildXmlString()))), sha: cur.sha }) });
     pushXmlB.textContent = res.ok ? "SAVED TO GITHUB!" : "AUTH ERROR";
   } catch (_) { pushXmlB.textContent = "PUSH FAILED"; }
   setTimeout(() => { pushXmlB.textContent = "AUTO-PUSH XML"; }, 2500);
