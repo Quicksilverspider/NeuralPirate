@@ -22,8 +22,7 @@ fileInput.onchange = e => {
       const c = document.createElement("canvas");
       c.width = img.width * sc; c.height = img.height * sc;
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      const url = c.toDataURL("image/jpeg", 0.8);
-      applyChosenUrl(url);
+      applyChosenUrl(c.toDataURL("image/jpeg", 0.8));
     };
     img.src = ev.target.result;
   };
@@ -123,14 +122,6 @@ const seenV = el("div", "border-top:1px solid #103b52;padding-top:6px;font-size:
 asC.append(assV, dirV, seenV);
 r2.append(biC, ovC, asC);
 document.body.append(r1, r2);
-
-const SEARCH_TERMS = {
-  "IID-PR1718-01": ["Blackbeard pirate", "Flag of Blackbeard"],
-  "IID-PR1719-02": ["Benjamin Hornigold", "Flying Gang pirate flag"],
-  "IID-PR1718-03": ["Stede Bonnet pirate", "Flag of Stede Bonnet"],
-  "IID-PR1720-04": ["Calico Jack Rackham", "Flag of Calico Jack"],
-  "IID-PR1695-05": ["Henry Every pirate", "Flag of Henry Every"]
-};
 const modal = el("div", "display:none;position:fixed;inset:0;background:rgba(2,6,12,0.92);z-index:999;place-items:center;padding:20px;");
 const mBox = el("div", P + "width:860px;max-height:85vh;overflow-y:auto;box-shadow:0 0 30px #000;");
 const mTop = el("div", H), mTitle = el("span", "", "ONLINE ARCHIVE IMAGE SEARCH //");
@@ -152,8 +143,9 @@ const uApplyBtn = el("button", "background:rgba(73,214,255,0.2);border:1px solid
 uApplyBtn.onclick = () => { if (uInput.value.trim()) applyChosenUrl(uInput.value.trim()); };
 uBar.append(uInput, uApplyBtn);
 
+const mStatus = el("div", "font-size:11px;color:#49d6ff;margin-bottom:8px;");
 const mGrid = el("div", "display:grid;grid-template-columns:repeat(4,1fr);gap:10px;");
-mBox.append(mTop, mBar, uBar, mGrid);
+mBox.append(mTop, mBar, uBar, mStatus, mGrid);
 modal.appendChild(mBox);
 document.body.appendChild(modal);
 
@@ -166,11 +158,12 @@ function syncFaceStatus(hasImg) {
 
 function applyChosenUrl(url) {
   const p = pirates[idx], id = getV(p, "docId");
-  p.removeAttribute("data-imgfile"); p.removeAttribute("data-flagfile");
-  p.setAttribute(activeTarget === "portrait" ? "data-imgFile" : "data-flagFile", url);
+  const isP = activeTarget === "portrait";
+  p.removeAttribute(isP ? "data-imgfile" : "data-flagfile");
+  p.setAttribute(isP ? "data-imgFile" : "data-flagFile", url);
   try { localStorage.setItem(id + "_" + activeTarget, url); } catch (_) {}
-  setBox(activeTarget === "portrait" ? pImg : flagImg, activeTarget === "portrait" ? pFb : fFb, url);
-  if (activeTarget === "portrait") syncFaceStatus(true);
+  setBox(isP ? pImg : flagImg, isP ? pFb : fFb, url);
+  if (isP) syncFaceStatus(true);
   modal.style.display = "none";
 }
 function addThumb(src, label) {
@@ -180,26 +173,27 @@ function addThumb(src, label) {
   card.append(img, el("div", "font-size:10px;color:#6fa3bd;", label));
   card.onclick = () => applyChosenUrl(src);
   mGrid.appendChild(card);
+  mStatus.textContent = "RESULTS (CLICK ANY IMAGE TO APPLY):";
 }
+
+window.cbWiki = d => Object.values((d && d.query && d.query.pages) || {}).forEach(pg => { if (pg.thumbnail && pg.thumbnail.source) addThumb(pg.thumbnail.source, "WIKIPEDIA"); });
+window.cbComm = d => Object.values((d && d.query && d.query.pages) || {}).forEach(pg => { const u = pg.imageinfo && pg.imageinfo[0] && (pg.imageinfo[0].thumburl || pg.imageinfo[0].url); if (u) addThumb(u, "COMMONS"); });
 
 function searchAllOnlineSources(q) {
   mGrid.innerHTML = "";
   if (!q) return;
-  fetch("https://wikipedia.org" + encodeURIComponent(q) + "&gsrlimit=8&prop=pageimages&pithumbsize=400&format=json&origin=*")
-    .then(r => r.json()).then(d => Object.values((d.query && d.query.pages) || {}).forEach(pg => { if (pg.thumbnail && pg.thumbnail.source) addThumb(pg.thumbnail.source, "WIKIPEDIA"); })).catch(() => {});
-  fetch("https://wikimedia.org" + encodeURIComponent(q) + "&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=400&format=json&origin=*")
-    .then(r => r.json()).then(d => Object.values((d.query && d.query.pages) || {}).forEach(pg => { const u = pg.imageinfo && pg.imageinfo[0] && (pg.imageinfo[0].thumburl || pg.imageinfo[0].url); if (u) addThumb(u, "COMMONS"); })).catch(() => {});
-  fetch("https://metmuseum.org" + encodeURIComponent(q))
-    .then(r => r.json()).then(d => (d.objectIDs || []).slice(0, 4).forEach(oid => fetch("https://metmuseum.org" + oid).then(r => r.json()).then(o => { if (o.primaryImageSmall) addThumb(o.primaryImageSmall, "MET MUSEUM"); }))).catch(() => {});
-  fetch("https://artic.edu" + encodeURIComponent(q) + "&fields=id,title,image_id&limit=4")
-    .then(r => r.json()).then(d => (d.data || []).forEach(a => { if (a.image_id) addThumb("https://artic.edu" + a.image_id + "/full/400,/0/default.jpg", "ART INST. CHICAGO"); })).catch(() => {});
+  mStatus.textContent = "SEARCHING ONLINE ARCHIVES FOR: " + q + " ...";
+  const s1 = document.createElement("script"); s1.src = "https://wikipedia.org" + encodeURIComponent(q) + "&gsrlimit=8&prop=pageimages&pithumbsize=400&format=json&callback=cbWiki";
+  const s2 = document.createElement("script"); s2.src = "https://wikimedia.org" + encodeURIComponent(q) + "&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=400&format=json&callback=cbComm";
+  document.body.append(s1, s2);
+  fetch("https://metmuseum.org" + encodeURIComponent(q)).then(r => r.json()).then(d => (d.objectIDs || []).slice(0, 4).forEach(oid => fetch("https://metmuseum.org" + oid).then(r => r.json()).then(o => { if (o.primaryImageSmall) addThumb(o.primaryImageSmall, "MET MUSEUM"); }))).catch(() => {});
+  setTimeout(() => { if (!mGrid.children.length) mStatus.textContent = "NO DIRECT RESULTS — CLICK 'GOOGLE IMAGES' ABOVE & PASTE URL."; }, 3000);
 }
 
 openPicker = target => {
   activeTarget = target;
-  const id = getV(pirates[idx], "docId"), terms = SEARCH_TERMS[id] || [getV(pirates[idx], "name"), getV(pirates[idx], "org")];
-  const defaultQ = target === "portrait" ? terms[0] : terms[1];
-  mTitle.textContent = "SELECT " + target.toUpperCase() + " // " + getV(pirates[idx], "name");
+  const p = pirates[idx], defaultQ = target === "portrait" ? getV(p, "name").replace(/['"]/g, "") : (getV(p, "org") + " flag");
+  mTitle.textContent = "SELECT " + target.toUpperCase() + " // " + getV(p, "name");
   mQuery.value = defaultQ; uInput.value = ""; modal.style.display = "grid";
   searchAllOnlineSources(defaultQ);
 };
