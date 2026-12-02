@@ -4,11 +4,10 @@ const H = "display:flex;justify-content:space-between;border-bottom:1px solid #1
 const el = (t, s, txt) => { const n = document.createElement(t); if (s) n.style.cssText = s; if (txt !== undefined) n.textContent = txt; return n; };
 const getV = (n, k) => n.getAttribute("data-" + k) || "";
 
-document.body.style.cssText += "display:grid;grid-template-rows:auto auto auto 48px 34px;gap:10px;border:1px solid #103b52;";
+document.body.style.cssText += "display:grid;grid-template-rows:auto 36px 44px auto auto;gap:10px;border:1px solid #103b52;";
 
 const fileInput = el("input", "position:fixed;left:-9999px;opacity:0;");
-fileInput.type = "file";
-fileInput.accept = "image/*";
+fileInput.type = "file"; fileInput.accept = "image/*";
 document.body.appendChild(fileInput);
 
 fileInput.onchange = e => {
@@ -28,8 +27,7 @@ fileInput.onchange = e => {
     };
     img.src = ev.target.result;
   };
-  r.readAsDataURL(f);
-  fileInput.value = "";
+  r.readAsDataURL(f); fileInput.value = "";
 };
 
 const openPicker = t => { activeTarget = t; fileInput.click(); };
@@ -38,6 +36,7 @@ const setBox = (im, fb, src) => {
   fb.style.display = "none"; im.style.display = "block"; im.src = src;
 };
 
+// 1. HEADER
 const hdr = el("div", P + "display:flex;align-items:center;justify-content:space-between;padding:10px 18px;");
 const hL = el("div", "display:flex;align-items:center;gap:16px;");
 hL.appendChild(el("div", "width:50px;height:50px;border:2px solid #49d6ff;border-radius:50%;display:grid;place-items:center;font-family:'Orbitron',sans-serif;font-weight:800;color:#49d6ff;", "IID"));
@@ -48,8 +47,19 @@ const hR = el("div", "text-align:right;");
 const docTop = el("div", "font-size:11px;color:#6fa3bd;margin-bottom:4px;");
 hR.append(docTop, el("span", "border:1px solid #ff3b4e;background:rgba(255,59,78,0.22);color:#ff3b4e;padding:2px 10px;font-family:'Orbitron',sans-serif;font-weight:700;font-size:12px;", "TOP SECRET"));
 hdr.append(hL, hR);
-document.body.appendChild(hdr);
 
+// 2. TOP CONTROLS (PREV / NEXT) & 3. PIRATE SELECTOR BUTTONS
+const topCtrl = el("div", "display:flex;justify-content:space-between;align-items:center;padding:0 14px;border:1px solid #103b52;background:rgba(5,13,24,0.9);font-size:11px;color:#6fa3bd;");
+topCtrl.appendChild(el("div", "", "ARCHIVE NAVIGATION // SWIPE OR CLICK IMAGE TO BROWSE"));
+const fR = el("div", "display:flex;align-items:center;gap:10px;");
+const prevB = el("button", "background:#071220;border:1px solid #1f7a9c;color:#49d6ff;padding:4px 12px;cursor:pointer;font-family:'Share Tech Mono',monospace;", "PREV");
+const idxV = el("span", "color:#fff;font-weight:700;");
+const nextB = el("button", "background:#071220;border:1px solid #1f7a9c;color:#49d6ff;padding:4px 12px;cursor:pointer;font-family:'Share Tech Mono',monospace;", "NEXT");
+fR.append(prevB, idxV, nextB);
+topCtrl.appendChild(fR);
+const navBar = el("div", "display:flex;gap:10px;");
+document.body.append(hdr, topCtrl, navBar);
+// 4. DOSSIER TOP ROW
 const r1 = el("div", "display:grid;grid-template-columns:240px 1fr 330px;gap:10px;");
 const pC = el("div", "background:rgba(7,18,32,0.92);border:1px solid #1f7a9c;padding:8px;cursor:pointer;");
 pC.onclick = () => openPicker("portrait");
@@ -58,6 +68,7 @@ pImg.referrerPolicy = "no-referrer";
 const pFb = el("div", "display:none;width:100%;height:252px;border:1px dashed #49d6ff;background:#071220;color:#49d6ff;place-items:center;text-align:center;font-size:12px;padding:10px;box-sizing:border-box;white-space:pre-line;", "NO PORTRAIT ON FILE\n[CLICK TO BROWSE]");
 pImg.onerror = () => setBox(pImg, pFb, "");
 pC.append(pImg, pFb);
+
 const idC = el("div", P);
 idC.appendChild(el("div", H, "SUBJECT IDENTIFICATION ///"));
 const nameEl = el("div", "font-family:'Orbitron',sans-serif;font-size:21px;font-weight:800;color:#fff;margin-bottom:4px;");
@@ -90,8 +101,8 @@ const thrV = el("div", "display:inline-block;border:1px solid #ff3b4e;background
 const barsB = el("div", "display:inline-flex;gap:3px;margin-left:10px;");
 afC.append(flagBox, el("div", "font-size:10px;color:#6fa3bd;", "OPERATIONS"), opsV, el("div", "font-size:10px;color:#6fa3bd;", "TERRITORY"), terV, el("div", "font-size:10px;color:#6fa3bd;margin-bottom:4px;", "THREAT LEVEL"), thrV, barsB);
 r1.append(pC, idC, afC);
-document.body.appendChild(r1);
 
+// 5. DOSSIER BOTTOM ROW
 const r2 = el("div", "display:grid;grid-template-columns:330px 1fr 330px;gap:10px;");
 const biC = el("div", P);
 biC.appendChild(el("div", H, "BIOMETRIC DATA //"));
@@ -117,24 +128,28 @@ const dirV = el("div", "color:#ff3b4e;font-weight:600;font-size:12.5px;margin-to
 const seenV = el("div", "border-top:1px solid #103b52;padding-top:6px;font-size:12px;color:#49d6ff;");
 asC.append(assV, dirV, seenV);
 r2.append(biC, ovC, asC);
-document.body.appendChild(r2);
-
-const navBar = el("div", "display:flex;gap:10px;");
+document.body.append(r1, r2);
+const WIKI_ARTICLES = {
+  "IID-PR1718-01": ["Blackbeard", "Flag_of_Blackbeard"],
+  "IID-PR1719-02": ["Benjamin_Hornigold", "Flying_Gang"],
+  "IID-PR1718-03": ["Stede_Bonnet", "Jolly_Roger"],
+  "IID-PR1720-04": ["Calico_Jack", "Flag_of_Calico_Jack"],
+  "IID-PR1695-05": ["Henry_Every", "Henry_Every"]
+};
 const wikiCache = {};
-function loadWikiMedia(im, fb, id, key, file) {
+
+function loadWikiSummary(im, fb, id, key, article) {
   const saved = localStorage.getItem(id + "_" + key);
   if (saved) { setBox(im, fb, saved); return; }
-  if (!file) { setBox(im, fb, ""); return; }
-  if (wikiCache[file]) { setBox(im, fb, wikiCache[file]); return; }
+  if (!article) { setBox(im, fb, ""); return; }
+  if (wikiCache[article]) { setBox(im, fb, wikiCache[article]); return; }
   setBox(im, fb, "");
-  fetch("https://wikimedia.org:" + encodeURIComponent(file) + "&prop=imageinfo&iiprop=url&iiurlwidth=400&format=json&origin=*")
+  fetch("https://wikipedia.org" + encodeURIComponent(article))
     .then(r => r.json())
     .then(d => {
-      const pages = d.query && d.query.pages ? Object.values(d.query.pages) : [];
-      const info = pages[0] && pages[0].imageinfo && pages[0].imageinfo[0];
-      const url = info ? (info.thumburl || info.url) : "";
+      const url = d && d.thumbnail && d.thumbnail.source ? d.thumbnail.source : "";
       if (url) {
-        wikiCache[file] = url;
+        wikiCache[article] = url;
         if (getV(pirates[idx], "docId") === id) setBox(im, fb, url);
       }
     })
@@ -163,8 +178,9 @@ function render(i) {
   assV.textContent = getV(p, "assessment");
   dirV.textContent = "DIRECTIVE: " + getV(p, "directive");
   seenV.textContent = "LAST INTERCEPT: " + getV(p, "lastDate") + " // " + getV(p, "lastCity");
-  loadWikiMedia(pImg, pFb, id, "portrait", getV(p, "imgFile"));
-  loadWikiMedia(flagImg, fFb, id, "flag", getV(p, "flagFile"));
+  const pair = WIKI_ARTICLES[id] || ["", ""];
+  loadWikiSummary(pImg, pFb, id, "portrait", pair[0]);
+  loadWikiSummary(flagImg, fFb, id, "flag", pair[1]);
   idxV.textContent = "RECORD " + (idx + 1) + " OF " + pirates.length;
   navBtns.forEach((b, j) => { b.style.borderColor = j === idx ? "#49d6ff" : "#103b52"; b.style.background = j === idx ? "rgba(73,214,255,0.18)" : "rgba(7,18,32,0.9)"; b.style.color = j === idx ? "#fff" : "#6fa3bd"; });
 }
@@ -187,4 +203,3 @@ fetch("pirates.xml").then(r => r.text()).then(t => {
   });
   render(0);
 }).catch(() => { ovP.textContent = "ERROR: Unable to load pirates.xml"; });
-// END OF APP.JS
