@@ -179,23 +179,30 @@ function addThumb(src, label) {
 function searchAllOnlineSources(q) {
   mGrid.innerHTML = "";
   if (!q) return;
+  const status = el("div", "grid-column:1/-1;color:#49d6ff;font-size:12px;padding:6px 0;", "QUERYING ARCHIVES FOR: " + q + " ...");
+  mGrid.appendChild(status);
+  setTimeout(() => { if (status.parentNode) status.textContent = "RESULTS (CLICK ANY IMAGE TO APPLY):"; }, 1800);
+
+  fetch("https://openverse.org" + encodeURIComponent(q) + "&page_size=6")
+    .then(r => r.json()).then(d => (d.results || []).forEach(item => {
+      if (item.thumbnail || item.url) addThumb(item.thumbnail || item.url, "OPENVERSE");
+    })).catch(() => {});
+
+  fetch("https://wikimedia.org" + encodeURIComponent(q) + "&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url&iiurlwidth=400&format=json&origin=*")
+    .then(r => r.json()).then(d => Object.values((d.query && d.query.pages) || {}).forEach(pg => {
+      const u = pg.imageinfo && pg.imageinfo[0] && (pg.imageinfo[0].thumburl || pg.imageinfo[0].url);
+      if (u) addThumb(u, "WIKIMEDIA");
+    })).catch(() => {});
+
   fetch("https://metmuseum.org" + encodeURIComponent(q))
     .then(r => r.json()).then(d => (d.objectIDs || []).slice(0, 4).forEach(oid =>
       fetch("https://metmuseum.org" + oid)
         .then(r => r.json()).then(o => { if (o.primaryImageSmall) addThumb(o.primaryImageSmall, "MET MUSEUM"); })
     )).catch(() => {});
-  fetch("https://artic.edu" + encodeURIComponent(q) + "&fields=id,title,image_id&limit=4")
-    .then(r => r.json()).then(d => (d.data || []).forEach(a => {
-      if (a.image_id) addThumb("https://artic.edu" + a.image_id + "/full/400,/0/default.jpg", "ART INST. CHICAGO");
-    })).catch(() => {});
-  fetch("https://archive.org" + encodeURIComponent(q + " AND mediatype:image") + "&fl[]=identifier&rows=4&output=json")
-    .then(r => r.json()).then(d => ((d.response && d.response.docs) || []).forEach(doc =>
-      addThumb("https://archive.org" + doc.identifier, "INTERNET ARCHIVE")
-    )).catch(() => {});
-  fetch("https://wikimedia.org|drawing+" + encodeURIComponent(q) + "&gsrnamespace=6&gsrlimit=4&prop=imageinfo&iiprop=url&iiurlwidth=400&format=json&origin=*")
-    .then(r => r.json()).then(d => Object.values((d.query && d.query.pages) || {}).forEach(pg => {
-      const u = pg.imageinfo && pg.imageinfo[0] && (pg.imageinfo[0].thumburl || pg.imageinfo[0].url);
-      if (u) addThumb(u, "WIKIMEDIA");
+
+  fetch("https://archive.org" + encodeURIComponent(q) + "&fl[]=identifier,mediatype&rows=6&output=json")
+    .then(r => r.json()).then(d => ((d.response && d.response.docs) || []).forEach(doc => {
+      if (doc.identifier) addThumb("https://archive.org" + doc.identifier, "INTERNET ARCHIVE");
     })).catch(() => {});
 }
 
@@ -211,6 +218,7 @@ openPicker = target => {
 };
 
 mSearchBtn.onclick = () => searchAllOnlineSources(mQuery.value);
+mQuery.onkeydown = e => { if (e.key === "Enter") searchAllOnlineSources(mQuery.value); };
 mPcBtn.onclick = () => { modal.style.display = "none"; fileInput.click(); };
 
 function loadMediaChain(im, fb, id, key, xmlVal) {
