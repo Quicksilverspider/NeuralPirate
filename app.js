@@ -1,3 +1,7 @@
+window.onerror = function(msg, url, line) {
+  document.body.innerHTML = "<pre style='color:#ff3b4e;padding:20px;font-size:16px;'>JS ERROR: " + msg + " (Line " + line + ")</pre>";
+};
+
 let pirates = [], idx = 0, startX = 0, navBtns = [], activeTarget = null;
 const P = "background:rgba(7,18,32,0.92);border:1px solid #1f7a9c;padding:12px 14px;";
 const H = "display:flex;justify-content:space-between;border-bottom:1px solid #103b52;padding-bottom:4px;margin-bottom:8px;font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:1.8px;color:#49d6ff;font-weight:700;";
@@ -43,7 +47,7 @@ const hdr = el("div", P + "display:flex;align-items:center;justify-content:space
 const hL = el("div", "display:flex;align-items:center;gap:16px;");
 hL.appendChild(el("div", "width:50px;height:50px;border:2px solid #49d6ff;border-radius:50%;display:grid;place-items:center;font-family:'Orbitron',sans-serif;font-weight:800;color:#49d6ff;", "IID"));
 const tW = el("div", "border-left:2px solid #49d6ff;padding-left:14px;");
-tW.append(el("div", "font-family:'Orbitron',sans-serif;font-size:18px;font-weight:700;letter-spacing:2px;color:#fff;", "IMPERIAL INTELLIGENCE DIRECTORATE"), el("div", "font-size:12px;color:#6fa3bd;letter-spacing:1.5px;", "DATABASE / CLASSIFIED PIRATE ARCHIVE // TAP IMAGE TO REPLACE"));
+tW.append(el("div", "font-family:'Orbitron',sans-serif;font-size:18px;font-weight:700;letter-spacing:2px;color:#fff;", "IMPERIAL INTELLIGENCE DIRECTORATE"), el("div", "font-size:12px;color:#6fa3bd;letter-spacing:1.5px;", "DATABASE / CLASSIFIED PIRATE ARCHIVE // CLICK IMAGE TO REPLACE"));
 hL.appendChild(tW);
 const hR = el("div", "text-align:right;");
 const docTop = el("div", "font-size:11px;color:#6fa3bd;margin-bottom:4px;");
@@ -57,7 +61,7 @@ const pC = el("div", "background:rgba(7,18,32,0.92);border:1px solid #1f7a9c;pad
 pC.onclick = () => openPicker("portrait");
 const pImg = el("img", "width:100%;height:252px;object-fit:cover;border:1px solid #1f7a9c;filter:contrast(1.08) sepia(0.18);");
 pImg.referrerPolicy = "no-referrer";
-const pFb = el("div", "display:none;width:100%;height:252px;border:1px dashed #49d6ff;background:#071220;color:#49d6ff;place-items:center;text-align:center;font-size:12px;padding:10px;box-sizing:border-box;white-space:pre-line;", "NO PORTRAIT ON FILE\n[TAP TO BROWSE]");
+const pFb = el("div", "display:none;width:100%;height:252px;border:1px dashed #49d6ff;background:#071220;color:#49d6ff;place-items:center;text-align:center;font-size:12px;padding:10px;box-sizing:border-box;white-space:pre-line;", "NO PORTRAIT ON FILE\n[CLICK TO BROWSE]");
 pImg.onerror = () => setBox(pImg, pFb, "");
 pC.append(pImg, pFb);
 
@@ -81,7 +85,7 @@ const flagWrap = el("div", "width:110px;height:66px;cursor:pointer;flex-shrink:0
 flagWrap.onclick = () => openPicker("flag");
 const flagImg = el("img", "width:110px;height:66px;object-fit:contain;background:#02060c;border:1px solid #1f7a9c;padding:3px;box-sizing:border-box;");
 flagImg.referrerPolicy = "no-referrer";
-const fFb = el("div", "display:none;width:110px;height:66px;border:1px dashed #49d6ff;background:#071220;color:#49d6ff;place-items:center;text-align:center;font-size:10px;box-sizing:border-box;white-space:pre-line;", "NO FLAG\n[TAP]");
+const fFb = el("div", "display:none;width:110px;height:66px;border:1px dashed #49d6ff;background:#071220;color:#49d6ff;place-items:center;text-align:center;font-size:10px;box-sizing:border-box;white-space:pre-line;", "NO FLAG\n[CLICK]");
 flagImg.onerror = () => setBox(flagImg, fFb, "");
 flagWrap.append(flagImg, fFb);
 const orgWrap = el("div"), orgV = el("div", "font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;color:#49d6ff;");
@@ -126,11 +130,11 @@ document.body.appendChild(r2);
 // NAV & FOOTER
 const navBar = el("div", "display:flex;gap:10px;");
 const ftr = el("div", "display:flex;justify-content:space-between;align-items:center;padding:0 14px;border:1px solid #103b52;background:rgba(5,13,24,0.9);font-size:11px;color:#6fa3bd;");
-ftr.appendChild(el("div", "", "IMPERIAL INTELLIGENCE DIRECTORATE // SWIPE OR TAP IMAGE TO BROWSE"));
+ftr.appendChild(el("div", "", "IMPERIAL INTELLIGENCE DIRECTORATE // SWIPE OR CLICK IMAGE TO BROWSE"));
 const fR = el("div", "display:flex;align-items:center;gap:10px;");
-const prevB = el("button", "background:#071220;border:1px solid #1f7a9c;color:#49d6ff;padding:4px 10px;cursor:pointer;font-family:'Share Tech Mono',monospace;", "< PREV");
+const prevB = el("button", "background:#071220;border:1px solid #1f7a9c;color:#49d6ff;padding:4px 10px;cursor:pointer;font-family:'Share Tech Mono',monospace;", "PREV");
 const idxV = el("span", "color:#fff;font-weight:700;");
-const nextB = el("button", "background:#071220;border:1px solid #1f7a9c;color:#49d6ff;padding:4px 10px;cursor:pointer;font-family:'Share Tech Mono',monospace;", "NEXT >");
+const nextB = el("button", "background:#071220;border:1px solid #1f7a9c;color:#49d6ff;padding:4px 10px;cursor:pointer;font-family:'Share Tech Mono',monospace;", "NEXT");
 fR.append(prevB, idxV, nextB);
 ftr.appendChild(fR);
 document.body.append(navBar, ftr);
@@ -151,6 +155,3 @@ function render(i) {
   thrV.textContent = getV(p, "threat");
   const bars = parseInt(getV(p, "threatBars") || "5", 10);
   barsB.innerHTML = "";
-  for (let b = 0; b < 10; b++) barsB.appendChild(el("span", "display:inline-block;width:10px;height:16px;background:" + (b < bars ? "#ff3b4e" : "rgba(255,59,78,0.18)") + ";border:1px solid rgba(255,59,78,0.45);"));
-  bKeys.forEach(k => bNodes[k].textContent = getV(p, k));
-  ovP.textContent = getV(p, "overview");
