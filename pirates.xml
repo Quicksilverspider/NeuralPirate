@@ -1,157 +1,157 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <archive>
-  <pirate>
-    <docId>IID-PR1718-01</docId>
-    <name>EDWARD 'BLACKBEARD' TEACH</name>
-    <alias>EDWARD THATCH</alias>
-    <designation>PR - 01</designation>
-    <species>HUMAN</species>
-    <gender>MALE</gender>
-    <age>35 - 40</age>
-    <height>1.93 m</height>
-    <occupation>CAPTAIN // QUEEN ANNE'S REVENGE</occupation>
-    <location>NASSAU / OCRACOKE INLET</location>
-    <org>FLYING GANG CONFEDERACY</org>
-    <ops>MARITIME BLOCKADE, HIGH-SEAS INTERDICTION, PSYCHOLOGICAL WARFARE</ops>
-    <territory>CARIBBEAN &amp; CAROLINA COAST</territory>
-    <threat>CRITICAL</threat>
-    <threatBars>9</threatBars>
-    <bioId>PR-01-1718</bioId>
-    <dna>99.10%</dna>
-    <face>CONFIRMED</face>
-    <retina>UNAVAILABLE</retina>
-    <clearance>HOSTILE</clearance>
-    <imgFile>Blackbeard_the_Pirate.jpg</imgFile>
-    <assessment>Subject commands a heavily armed 40-gun flagship. Utilizes slow-burning hemp fuses under hat brim to induce panic during boarding actions.</assessment>
-    <directive>Immediate naval interdiction ordered. Do not engage without frigate support.</directive>
-    <lastDate>1718 - 05 - 22</lastDate>
-    <lastCity>CHARLES TOWN</lastCity>
-    <overview>Notorious privateer turned pirate captain operating across the West Indies and North American colonies. Mentored by Benjamin Hornigold prior to seizing the French slave ship La Concorde and refitting it into Queen Anne's Revenge.</overview>
-    <operations>Captured La Concorde off Martinique; blockaded Charles Town harbor for six days with a four-ship flotilla to ransom medical supplies.</operations>
-    <associates>Benjamin Hornigold (Mentor) // Stede Bonnet (Ally) // Israel Hands (Sailing Master)</associates>
-  </pirate>
+  <pirate
+    docId="IID-PR1718-01"
+    name="EDWARD 'BLACKBEARD' TEACH"
+    alias="EDWARD THATCH"
+    designation="PR - 01"
+    species="HUMAN"
+    gender="MALE"
+    age="35 - 40"
+    height="1.93 m"
+    occupation="CAPTAIN // QUEEN ANNE'S REVENGE"
+    location="NASSAU / OCRACOKE INLET"
+    org="FLYING GANG CONFEDERACY"
+    ops="MARITIME BLOCKADE, HIGH-SEAS INTERDICTION, PSYCHOLOGICAL WARFARE"
+    territory="CARIBBEAN &amp; CAROLINA COAST"
+    threat="CRITICAL"
+    threatBars="9"
+    bioId="PR-01-1718"
+    dna="99.10%"
+    face="CONFIRMED"
+    retina="UNAVAILABLE"
+    clearance="HOSTILE"
+    imgFile="Blackbeard_the_Pirate.jpg"
+    assessment="Subject commands a heavily armed 40-gun flagship. Utilizes slow-burning hemp fuses under hat brim to induce panic during boarding actions."
+    directive="Immediate naval interdiction ordered. Do not engage without frigate support."
+    lastDate="1718 - 05 - 22"
+    lastCity="CHARLES TOWN"
+    overview="Notorious privateer turned pirate captain operating across the West Indies and North American colonies. Mentored by Benjamin Hornigold prior to seizing the French slave ship La Concorde and refitting it into Queen Anne's Revenge."
+    operations="Captured La Concorde off Martinique; blockaded Charles Town harbor for six days with a four-ship flotilla to ransom medical supplies."
+    associates="Benjamin Hornigold (Mentor) // Stede Bonnet (Ally) // Israel Hands (Sailing Master)"
+  />
 
-  <pirate>
-    <docId>IID-PR1719-02</docId>
-    <name>BENJAMIN HORNIGOLD</name>
-    <alias>BENJAMIN HORNIGOLD</alias>
-    <designation>PR - 02</designation>
-    <species>HUMAN</species>
-    <gender>MALE</gender>
-    <age>38 - 42</age>
-    <height>1.80 m</height>
-    <occupation>FOUNDER // REPUBLIC OF PIRATES</occupation>
-    <location>NASSAU, NEW PROVIDENCE</location>
-    <org>FLYING GANG CONFEDERACY</org>
-    <ops>PRIVATEERING, FLEET COMMAND, PIRATE HUNTER CONVERSION</ops>
-    <territory>BAHAMAS &amp; FLORIDA STRAITS</territory>
-    <threat>HIGH</threat>
-    <threatBars>7</threatBars>
-    <bioId>PR-02-1719</bioId>
-    <dna>97.45%</dna>
-    <face>CONFIRMED</face>
-    <retina>UNAVAILABLE</retina>
-    <clearance>PARDONED</clearance>
-    <imgFile>Benjamin_Hornigold_receives_his_pardon.jpg</imgFile>
-    <assessment>Veteran English privateer who mentored Edward Teach. Refused to attack British-flagged vessels, resulting in mutiny before accepting the King's Pardon.</assessment>
-    <directive>Monitor asset closely. Operating as a contracted pirate hunter for Governor Woodes Rogers.</directive>
-    <lastDate>1719 - 11 - 12</lastDate>
-    <lastCity>NEW PROVIDENCE</lastCity>
-    <overview>One of the primary architects of the Nassau pirate haven following the War of the Spanish Succession. Commanded the sloop Ranger alongside second-in-command Edward Teach.</overview>
-    <operations>Seized Spanish treasure salvage vessels off Florida; later accepted royal pardon and pursued former allies.</operations>
-    <associates>Edward 'Blackbeard' Teach (Protege) // Woodes Rogers (Royal Governor) // Henry Jennings (Rival)</associates>
-  </pirate>
+  <pirate
+    docId="IID-PR1719-02"
+    name="BENJAMIN HORNIGOLD"
+    alias="BENJAMIN HORNIGOLD"
+    designation="PR - 02"
+    species="HUMAN"
+    gender="MALE"
+    age="38 - 42"
+    height="1.80 m"
+    occupation="FOUNDER // REPUBLIC OF PIRATES"
+    location="NASSAU, NEW PROVIDENCE"
+    org="FLYING GANG CONFEDERACY"
+    ops="PRIVATEERING, FLEET COMMAND, PIRATE HUNTER CONVERSION"
+    territory="BAHAMAS &amp; FLORIDA STRAITS"
+    threat="HIGH"
+    threatBars="7"
+    bioId="PR-02-1719"
+    dna="97.45%"
+    face="CONFIRMED"
+    retina="UNAVAILABLE"
+    clearance="PARDONED"
+    imgFile="Benjamin_Hornigold_receives_his_pardon.jpg"
+    assessment="Veteran English privateer who mentored Edward Teach. Refused to attack British-flagged vessels, resulting in mutiny before accepting the King's Pardon."
+    directive="Monitor asset closely. Operating as a contracted pirate hunter for Governor Woodes Rogers."
+    lastDate="1719 - 11 - 12"
+    lastCity="NEW PROVIDENCE"
+    overview="One of the primary architects of the Nassau pirate haven following the War of the Spanish Succession. Commanded the sloop Ranger alongside second-in-command Edward Teach."
+    operations="Seized Spanish treasure salvage vessels off Florida; later accepted royal pardon and pursued former allies."
+    associates="Edward 'Blackbeard' Teach (Protege) // Woodes Rogers (Royal Governor) // Henry Jennings (Rival)"
+  />
 
-  <pirate>
-    <docId>IID-PR1718-03</docId>
-    <name>STEDE BONNET</name>
-    <alias>MAJOR STEDE BONNET</alias>
-    <designation>PR - 03</designation>
-    <species>HUMAN</species>
-    <gender>MALE</gender>
-    <age>30 - 34</age>
-    <height>1.78 m</height>
-    <occupation>CAPTAIN // ROYAL JAMES (REVENGE)</occupation>
-    <location>CAPE FEAR RIVER</location>
-    <org>GENTLEMAN PIRATE FLOTILLA</org>
-    <ops>COASTAL RAIDING, MERCHANT INTERDICTION</ops>
-    <territory>VIRGINIA &amp; CAROLINA COASTS</territory>
-    <threat>MODERATE</threat>
-    <threatBars>5</threatBars>
-    <bioId>PR-03-1718</bioId>
-    <dna>98.20%</dna>
-    <face>CONFIRMED</face>
-    <retina>UNAVAILABLE</retina>
-    <clearance>CAPTURED</clearance>
-    <imgFile>Stede_Bonnet.jpg</imgFile>
-    <assessment>Wealthy Barbadian plantation owner and retired army major who purchased his own 10-gun sloop despite having zero maritime experience.</assessment>
-    <directive>Subject apprehended by Colonel William Rhett at Cape Fear River. Awaiting admiralty trial in Charles Town.</directive>
-    <lastDate>1718 - 09 - 27</lastDate>
-    <lastCity>CAPE FEAR</lastCity>
-    <overview>Known as the Gentleman Pirate. Temporarily handed command of his sloop Revenge to Blackbeard, who later betrayed and marooned him.</overview>
-    <operations>Burned Barbadian merchant sloops to conceal origins; renamed vessel Royal James after Blackbeard's betrayal.</operations>
-    <associates>Edward 'Blackbeard' Teach (Former Ally) // Colonel William Rhett (Capturing Officer)</associates>
-  </pirate>
+  <pirate
+    docId="IID-PR1718-03"
+    name="STEDE BONNET"
+    alias="MAJOR STEDE BONNET"
+    designation="PR - 03"
+    species="HUMAN"
+    gender="MALE"
+    age="30 - 34"
+    height="1.78 m"
+    occupation="CAPTAIN // ROYAL JAMES (REVENGE)"
+    location="CAPE FEAR RIVER"
+    org="GENTLEMAN PIRATE FLOTILLA"
+    ops="COASTAL RAIDING, MERCHANT INTERDICTION"
+    territory="VIRGINIA &amp; CAROLINA COASTS"
+    threat="MODERATE"
+    threatBars="5"
+    bioId="PR-03-1718"
+    dna="98.20%"
+    face="CONFIRMED"
+    retina="UNAVAILABLE"
+    clearance="CAPTURED"
+    imgFile="Stede_Bonnet.jpg"
+    assessment="Wealthy Barbadian plantation owner and retired army major who purchased his own 10-gun sloop despite having zero maritime experience."
+    directive="Subject apprehended by Colonel William Rhett at Cape Fear River. Awaiting admiralty trial in Charles Town."
+    lastDate="1718 - 09 - 27"
+    lastCity="CAPE FEAR"
+    overview="Known as the Gentleman Pirate. Temporarily handed command of his sloop Revenge to Blackbeard, who later betrayed and marooned him."
+    operations="Burned Barbadian merchant sloops to conceal origins; renamed vessel Royal James after Blackbeard's betrayal."
+    associates="Edward 'Blackbeard' Teach (Former Ally) // Colonel William Rhett (Capturing Officer)"
+  />
 
-  <pirate>
-    <docId>IID-PR1720-04</docId>
-    <name>CALICO JACK RACKHAM</name>
-    <alias>JOHN RACKHAM</alias>
-    <designation>PR - 04</designation>
-    <species>HUMAN</species>
-    <gender>MALE</gender>
-    <age>37 - 38</age>
-    <height>1.75 m</height>
-    <occupation>CAPTAIN // KINGSTON &amp; WILLIAM</occupation>
-    <location>NEGRIL POINT, JAMAICA</location>
-    <org>NEW PROVIDENCE CREW</org>
-    <ops>SLOOP RAIDING, INSHORE AMBUSHES, SMUGGLING</ops>
-    <territory>JAMAICA &amp; WINDWARD PASSAGE</territory>
-    <threat>HIGH</threat>
-    <threatBars>7</threatBars>
-    <bioId>PR-04-1720</bioId>
-    <dna>96.88%</dna>
-    <face>CONFIRMED</face>
-    <retina>UNAVAILABLE</retina>
-    <clearance>CAPTURED</clearance>
-    <imgFile>Calico_Jack_Rackham.jpg</imgFile>
-    <assessment>Deposed Charles Vane as captain after Vane refused to engage a French man-of-war. Famous for flying the skull-and-crossed-cutlasses Jolly Roger.</assessment>
-    <directive>Apprehended while anchored off Jamaica. Transfer to Port Royal gallows authorized.</directive>
-    <lastDate>1720 - 10 - 20</lastDate>
-    <lastCity>PORT ROYAL</lastCity>
-    <overview>Named for the brightly colored calico clothing he favored. Recruited Anne Bonny and Mary Read onto his fast sloop William.</overview>
-    <operations>Seized Kingston merchantman; stole armed sloop William from Nassau harbor.</operations>
-    <associates>Anne Bonny (Co-Commander) // Mary Read (Crew Operative) // Charles Vane (Deposed Captain)</associates>
-  </pirate>
+  <pirate
+    docId="IID-PR1720-04"
+    name="CALICO JACK RACKHAM"
+    alias="JOHN RACKHAM"
+    designation="PR - 04"
+    species="HUMAN"
+    gender="MALE"
+    age="37 - 38"
+    height="1.75 m"
+    occupation="CAPTAIN // KINGSTON &amp; WILLIAM"
+    location="NEGRIL POINT, JAMAICA"
+    org="NEW PROVIDENCE CREW"
+    ops="SLOOP RAIDING, INSHORE AMBUSHES, SMUGGLING"
+    territory="JAMAICA &amp; WINDWARD PASSAGE"
+    threat="HIGH"
+    threatBars="7"
+    bioId="PR-04-1720"
+    dna="96.88%"
+    face="CONFIRMED"
+    retina="UNAVAILABLE"
+    clearance="CAPTURED"
+    imgFile="Calico_Jack_Rackham.jpg"
+    assessment="Deposed Charles Vane as captain after Vane refused to engage a French man-of-war. Famous for flying the skull-and-crossed-cutlasses Jolly Roger."
+    directive="Apprehended while anchored off Jamaica. Transfer to Port Royal gallows authorized."
+    lastDate="1720 - 10 - 20"
+    lastCity="PORT ROYAL"
+    overview="Named for the brightly colored calico clothing he favored. Recruited Anne Bonny and Mary Read onto his fast sloop William."
+    operations="Seized Kingston merchantman; stole armed sloop William from Nassau harbor."
+    associates="Anne Bonny (Co-Commander) // Mary Read (Crew Operative) // Charles Vane (Deposed Captain)"
+  />
 
-  <pirate>
-    <docId>IID-PR1695-05</docId>
-    <name>HENRY AVERY</name>
-    <alias>HENRY EVERY // LONG BEN</alias>
-    <designation>PR - 05</designation>
-    <species>HUMAN</species>
-    <gender>MALE</gender>
-    <age>36 - 40</age>
-    <height>1.83 m</height>
-    <occupation>CAPTAIN // FANCY</occupation>
-    <location>INDIAN OCEAN / NASSAU</location>
-    <org>RED SEA MEN</org>
-    <ops>TREASURE FLEET INTERDICTION, MUTINY, HIGH-VALUE HEISTS</ops>
-    <territory>RED SEA &amp; INDIAN OCEAN</territory>
-    <threat>CRITICAL</threat>
-    <threatBars>10</threatBars>
-    <bioId>PR-05-1695</bioId>
-    <dna>95.40%</dna>
-    <face>SKETCH ONLY</face>
-    <retina>UNAVAILABLE</retina>
-    <clearance>AT LARGE</clearance>
-    <imgFile>Captain_Henry_Every_pirate.jpg</imgFile>
-    <assessment>Executed the most profitable pirate raid in history, capturing the Mughal treasure ship Ganj-i-Sawai. Evaded a worldwide manhunt.</assessment>
-    <directive>Global crown bounty active. Subject vanished after bribed landing in Nassau; presumed operating under deep cover.</directive>
-    <lastDate>1696 - 06 - 10</lastDate>
-    <lastCity>NASSAU</lastCity>
-    <overview>Former Royal Navy midshipman who led a mutiny aboard the warship Charles II, renaming her Fancy. Allied with Thomas Tew to intercept the Mughal convoy.</overview>
-    <operations>Seized Charles II at Corunna; captured Fateh Muhammed and Ganj-i-Sawai off Surat.</operations>
-    <associates>Thomas Tew (Allied Captain) // William Mays (Co-Raider)</associates>
-  </pirate>
+  <pirate
+    docId="IID-PR1695-05"
+    name="HENRY AVERY"
+    alias="HENRY EVERY // LONG BEN"
+    designation="PR - 05"
+    species="HUMAN"
+    gender="MALE"
+    age="36 - 40"
+    height="1.83 m"
+    occupation="CAPTAIN // FANCY"
+    location="INDIAN OCEAN / NASSAU"
+    org="RED SEA MEN"
+    ops="TREASURE FLEET INTERDICTION, MUTINY, HIGH-VALUE HEISTS"
+    territory="RED SEA &amp; INDIAN OCEAN"
+    threat="CRITICAL"
+    threatBars="10"
+    bioId="PR-05-1695"
+    dna="95.40%"
+    face="SKETCH ONLY"
+    retina="UNAVAILABLE"
+    clearance="AT LARGE"
+    imgFile="Captain_Henry_Every_pirate.jpg"
+    assessment="Executed the most profitable pirate raid in history, capturing the Mughal treasure ship Ganj-i-Sawai. Evaded a worldwide manhunt."
+    directive="Global crown bounty active. Subject vanished after bribed landing in Nassau; presumed operating under deep cover."
+    lastDate="1696 - 06 - 10"
+    lastCity="NASSAU"
+    overview="Former Royal Navy midshipman who led a mutiny aboard the warship Charles II, renaming her Fancy. Allied with Thomas Tew to intercept the Mughal convoy."
+    operations="Seized Charles II at Corunna; captured Fateh Muhammed and Ganj-i-Sawai off Surat."
+    associates="Thomas Tew (Allied Captain) // William Mays (Co-Raider)"
+  />
 </archive>
