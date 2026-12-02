@@ -1,76 +1,81 @@
-let pirates = [], idx = 0, startX = 0, navBtns = [], activeTarget = null;
+let pirates = [], idx = 0, startX = 0, navBtns = [], activePickerTarget = null;
 const P = "background:rgba(7,18,32,0.92);border:1px solid #1f7a9c;padding:12px 14px;";
 const H = "display:flex;justify-content:space-between;border-bottom:1px solid #103b52;padding-bottom:4px;margin-bottom:8px;font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:1.8px;color:#49d6ff;font-weight:700;";
 const el = (t, s, txt) => { const n = document.createElement(t); if (s) n.style.cssText = s; if (txt !== undefined) n.textContent = txt; return n; };
-const getV = (n, k) => n.getAttribute("data-" + k) || "";
+const getV = (node, k) => node.getAttribute("data-" + k) || "";
 
 document.body.style.cssText += "display:grid;grid-template-rows:auto auto auto 48px 34px;gap:10px;border:1px solid #103b52;";
 
-const fileInput = el("input", "position:fixed;left:-9999px;opacity:0;");
+// Hidden file input for tap-to-browse image replacement
+const fileInput = el("input", "display:none;");
 fileInput.type = "file";
 fileInput.accept = "image/*";
 document.body.appendChild(fileInput);
 
 fileInput.onchange = e => {
-  const f = e.target.files[0];
-  if (!f || !activeTarget || !pirates.length) return;
-  const r = new FileReader();
-  r.onload = ev => {
-    const img = new Image();
-    img.onload = () => {
-      const m = 500, sc = Math.min(1, m / Math.max(img.width, img.height));
-      const c = document.createElement("canvas");
-      c.width = img.width * sc; c.height = img.height * sc;
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      const url = c.toDataURL("image/jpeg", 0.8);
-      try { localStorage.setItem(getV(pirates[idx], "docId") + "_" + activeTarget, url); } catch (_) {}
-      setBox(activeTarget === "portrait" ? pImg : flagImg, activeTarget === "portrait" ? pFb : fFb, url);
-    };
-    img.src = ev.target.result;
+  const file = e.target.files[0];
+  if (!file || !activePickerTarget || !pirates.length) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const dataUrl = ev.target.result;
+    const docId = getV(pirates[idx], "docId");
+    try { localStorage.setItem(docId + "_" + activePickerTarget, dataUrl); } catch (_) {}
+    if (activePickerTarget === "portrait") {
+      pFallback.style.display = "none";
+      pImg.style.display = "block";
+      pImg.src = dataUrl;
+    }
+    if (activePickerTarget === "flag") {
+      fFallback.style.display = "none";
+      flagImg.style.display = "block";
+      flagImg.src = dataUrl;
+    }
   };
-  r.readAsDataURL(f);
+  reader.readAsDataURL(file);
   fileInput.value = "";
 };
 
-const openPicker = t => { activeTarget = t; fileInput.click(); };
-const setBox = (im, fb, src) => {
-  if (!src) { im.style.display = "none"; fb.style.display = "grid"; return; }
-  fb.style.display = "none"; im.style.display = "block"; im.src = src;
-};
+function openPicker(target) {
+  activePickerTarget = target;
+  fileInput.click();
+}
 
-// HEADER
+// 1. HEADER
 const hdr = el("div", P + "display:flex;align-items:center;justify-content:space-between;padding:10px 18px;");
 const hL = el("div", "display:flex;align-items:center;gap:16px;");
 hL.appendChild(el("div", "width:50px;height:50px;border:2px solid #49d6ff;border-radius:50%;display:grid;place-items:center;font-family:'Orbitron',sans-serif;font-weight:800;color:#49d6ff;", "IID"));
 const tW = el("div", "border-left:2px solid #49d6ff;padding-left:14px;");
-tW.append(el("div", "font-family:'Orbitron',sans-serif;font-size:18px;font-weight:700;letter-spacing:2px;color:#fff;", "IMPERIAL INTELLIGENCE DIRECTORATE"), el("div", "font-size:12px;color:#6fa3bd;letter-spacing:1.5px;", "DATABASE / CLASSIFIED PIRATE ARCHIVE // TAP IMAGE TO REPLACE"));
+tW.appendChild(el("div", "font-family:'Orbitron',sans-serif;font-size:18px;font-weight:700;letter-spacing:2px;color:#fff;", "IMPERIAL INTELLIGENCE DIRECTORATE"));
+tW.appendChild(el("div", "font-size:12px;color:#6fa3bd;letter-spacing:1.5px;", "DATABASE / CLASSIFIED PIRATE ARCHIVE // TAP IMAGE TO REPLACE"));
 hL.appendChild(tW);
 const hR = el("div", "text-align:right;");
 const docTop = el("div", "font-size:11px;color:#6fa3bd;margin-bottom:4px;");
-hR.append(docTop, el("span", "border:1px solid #ff3b4e;background:rgba(255,59,78,0.22);color:#ff3b4e;padding:2px 10px;font-family:'Orbitron',sans-serif;font-weight:700;font-size:12px;", "TOP SECRET"));
+hR.appendChild(docTop);
+hR.appendChild(el("span", "border:1px solid #ff3b4e;background:rgba(255,59,78,0.22);color:#ff3b4e;padding:2px 10px;font-family:'Orbitron',sans-serif;font-weight:700;font-size:12px;", "TOP SECRET"));
 hdr.append(hL, hR);
 document.body.appendChild(hdr);
 
-// TOP ROW
+// 2. TOP ROW
 const r1 = el("div", "display:grid;grid-template-columns:240px 1fr 330px;gap:10px;");
 const pC = el("div", "background:rgba(7,18,32,0.92);border:1px solid #1f7a9c;padding:8px;cursor:pointer;");
 pC.onclick = () => openPicker("portrait");
 const pImg = el("img", "width:100%;height:252px;object-fit:cover;border:1px solid #1f7a9c;filter:contrast(1.08) sepia(0.18);");
-pImg.referrerPolicy = "no-referrer";
-const pFb = el("div", "display:none;width:100%;height:252px;border:1px dashed #49d6ff;background:#071220;color:#49d6ff;place-items:center;text-align:center;font-size:12px;padding:10px;box-sizing:border-box;white-space:pre-line;", "NO PORTRAIT ON FILE\n[TAP TO BROWSE]");
-pImg.onerror = () => setBox(pImg, pFb, "");
-pC.append(pImg, pFb);
+const pFallback = el("div", "display:none;width:100%;height:252px;border:1px dashed #49d6ff;background:#071220;color:#49d6ff;place-items:center;text-align:center;font-size:12px;padding:10px;box-sizing:border-box;", "NO PORTRAIT ON FILE\n[TAP TO BROWSE]");
+pFallback.style.whiteSpace = "pre-line";
+pC.append(pImg, pFallback);
 
 const idC = el("div", P);
 idC.appendChild(el("div", H, "SUBJECT IDENTIFICATION ///"));
 const nameEl = el("div", "font-family:'Orbitron',sans-serif;font-size:21px;font-weight:800;color:#fff;margin-bottom:4px;");
 const aliasEl = el("div", "font-size:12px;color:#ff3b4e;font-weight:700;margin-bottom:8px;");
 idC.append(nameEl, aliasEl);
-const kvKeys = ["designation", "species", "gender", "age", "height", "occupation", "location"], kvNodes = {};
+const kvKeys = ["designation", "species", "gender", "age", "height", "occupation", "location"];
+const kvNodes = {};
 kvKeys.forEach(k => {
   const row = el("div", "display:grid;grid-template-columns:150px 1fr;font-size:13px;border-bottom:1px solid rgba(16,59,82,0.45);padding:2px 0;");
+  row.appendChild(el("span", "color:#6fa3bd;", k.toUpperCase()));
   kvNodes[k] = el("span");
-  row.append(el("span", "color:#6fa3bd;", k.toUpperCase()), kvNodes[k]);
+  row.appendChild(kvNodes[k]);
   idC.appendChild(row);
 });
 
@@ -80,36 +85,40 @@ const flagBox = el("div", "display:flex;align-items:center;gap:12px;margin-botto
 const flagWrap = el("div", "width:110px;height:66px;cursor:pointer;flex-shrink:0;");
 flagWrap.onclick = () => openPicker("flag");
 const flagImg = el("img", "width:110px;height:66px;object-fit:contain;background:#02060c;border:1px solid #1f7a9c;padding:3px;box-sizing:border-box;");
-flagImg.referrerPolicy = "no-referrer";
-const fFb = el("div", "display:none;width:110px;height:66px;border:1px dashed #49d6ff;background:#071220;color:#49d6ff;place-items:center;text-align:center;font-size:10px;box-sizing:border-box;white-space:pre-line;", "NO FLAG\n[TAP]");
-flagImg.onerror = () => setBox(flagImg, fFb, "");
-flagWrap.append(flagImg, fFb);
-const orgWrap = el("div"), orgV = el("div", "font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;color:#49d6ff;");
+const fFallback = el("div", "display:none;width:110px;height:66px;border:1px dashed #49d6ff;background:#071220;color:#49d6ff;place-items:center;text-align:center;font-size:10px;box-sizing:border-box;", "NO FLAG\n[TAP]");
+fFallback.style.whiteSpace = "pre-line";
+flagWrap.append(flagImg, fFallback);
+
+const orgWrap = el("div");
+const orgV = el("div", "font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;color:#49d6ff;");
 orgWrap.append(el("div", "font-size:10px;color:#6fa3bd;", "ORGANIZATION & ENSIGN"), orgV);
 flagBox.append(flagWrap, orgWrap);
 
-const opsV = el("div", "font-size:12px;margin-bottom:6px;"), terV = el("div", "font-size:12.5px;margin-bottom:8px;");
+const opsV = el("div", "font-size:12px;margin-bottom:6px;");
+const terV = el("div", "font-size:12.5px;margin-bottom:8px;");
 const thrV = el("div", "display:inline-block;border:1px solid #ff3b4e;background:rgba(255,59,78,0.22);color:#ff3b4e;padding:2px 10px;font-family:'Orbitron',sans-serif;font-weight:700;font-size:13px;");
 const barsB = el("div", "display:inline-flex;gap:3px;margin-left:10px;");
 afC.append(flagBox, el("div", "font-size:10px;color:#6fa3bd;", "OPERATIONS"), opsV, el("div", "font-size:10px;color:#6fa3bd;", "TERRITORY"), terV, el("div", "font-size:10px;color:#6fa3bd;margin-bottom:4px;", "THREAT LEVEL"), thrV, barsB);
 r1.append(pC, idC, afC);
 document.body.appendChild(r1);
 
-// MIDDLE ROW
+// 3. MIDDLE ROW
 const r2 = el("div", "display:grid;grid-template-columns:330px 1fr 330px;gap:10px;");
 const biC = el("div", P);
 biC.appendChild(el("div", H, "BIOMETRIC DATA //"));
-const bKeys = ["bioId", "dna", "face", "retina", "clearance"], bNodes = {};
+const bKeys = ["bioId", "dna", "face", "retina", "clearance"];
+const bNodes = {};
 bKeys.forEach(k => {
   const row = el("div", "display:flex;justify-content:space-between;font-size:13px;border-bottom:1px solid rgba(16,59,82,0.45);padding:6px 0;");
+  row.appendChild(el("span", "color:#6fa3bd;", k.toUpperCase()));
   bNodes[k] = el("span", k === "clearance" ? "color:#ff3b4e;font-weight:700;" : "font-weight:700;");
-  row.append(el("span", "color:#6fa3bd;", k.toUpperCase()), bNodes[k]);
+  row.appendChild(bNodes[k]);
   biC.appendChild(row);
 });
 
 const ovC = el("div", P);
 ovC.appendChild(el("div", H, "DOSSIER OVERVIEW & ASSOCIATES //"));
-const ovP = el("p", "font-size:12.5px;line-height:1.4;margin-bottom:8px;color:#b7dceb;", "Loading...");
+const ovP = el("p", "font-size:12.5px;line-height:1.4;margin-bottom:8px;color:#b7dceb;", "Loading pirates.xml...");
 const opP = el("p", "font-size:12.5px;line-height:1.4;margin-bottom:8px;color:#49d6ff;");
 const asP = el("p", "font-size:12.5px;line-height:1.4;color:#d8f3ff;");
 ovC.append(ovP, opP, asP);
@@ -123,25 +132,41 @@ asC.append(assV, dirV, seenV);
 r2.append(biC, ovC, asC);
 document.body.appendChild(r2);
 
-// NAV & FOOTER
+// 4 & 5. NAV BAR & FOOTER
 const navBar = el("div", "display:flex;gap:10px;");
 const ftr = el("div", "display:flex;justify-content:space-between;align-items:center;padding:0 14px;border:1px solid #103b52;background:rgba(5,13,24,0.9);font-size:11px;color:#6fa3bd;");
 ftr.appendChild(el("div", "", "IMPERIAL INTELLIGENCE DIRECTORATE // SWIPE OR TAP IMAGE TO BROWSE"));
 const fR = el("div", "display:flex;align-items:center;gap:10px;");
-const prevB = el("button", "background:#071220;border:1px solid #1f7a9c;color:#49d6ff;padding:4px 10px;cursor:pointer;font-family:'Share Tech Mono',monospace;", "< PREV");
-const idxV = el("span", "color:#fff;font-weight:700;");
-const nextB = el("button", "background:#071220;border:1px solid #1f7a9c;color:#49d6ff;padding:4px 10px;cursor:pointer;font-family:'Share Tech Mono',monospace;", "NEXT >");
-fR.append(prevB, idxV, nextB);
+const prevB = el("button", "background:rgba(73,214,255,0.12);border:1px solid #49d6ff;color:#49d6ff;padding:2px 10px;cursor:pointer;", "< PREV");
+const pageI = el("span", "color:#d8f3ff;font-weight:700;", "PAGE 01 / 05");
+const nextB = el("button", "background:rgba(73,214,255,0.12);border:1px solid #49d6ff;color:#49d6ff;padding:2px 10px;cursor:pointer;", "NEXT >");
+prevB.onclick = () => goPirate(idx - 1);
+nextB.onclick = () => goPirate(idx + 1);
+fR.append(prevB, pageI, nextB);
 ftr.appendChild(fR);
 document.body.append(navBar, ftr);
 
-const mediaSrc = (id, key, file) => localStorage.getItem(id + "_" + key) || (file ? "https://wikimedia.org" + encodeURIComponent(file) + "?width=400" : "");
-
-function render(i) {
+function goPirate(n) {
   if (!pirates.length) return;
-  idx = (i + pirates.length) % pirates.length;
-  const p = pirates[idx], id = getV(p, "docId");
-  docTop.textContent = "DOC ID: " + id;
+  idx = (n + pirates.length) % pirates.length;
+  const p = pirates[idx];
+  const docId = getV(p, "docId");
+  const base = "https://" + "commons.wikimedia.org/wiki/Special:FilePath/";
+
+  const savedPortrait = localStorage.getItem(docId + "_portrait");
+  const savedFlag = localStorage.getItem(docId + "_flag");
+
+  pFallback.style.display = "none";
+  pImg.style.display = "block";
+  pImg.onerror = () => { pImg.style.display = "none"; pFallback.style.display = "grid"; };
+  pImg.src = savedPortrait || (base + getV(p, "imgFile"));
+
+  fFallback.style.display = "none";
+  flagImg.style.display = "block";
+  flagImg.onerror = () => { flagImg.style.display = "none"; fFallback.style.display = "grid"; };
+  flagImg.src = savedFlag || (base + getV(p, "flagFile") + "?width=220");
+
+  docTop.textContent = docId;
   nameEl.textContent = getV(p, "name");
   aliasEl.textContent = "ALIAS: " + getV(p, "alias");
   kvKeys.forEach(k => kvNodes[k].textContent = getV(p, k));
@@ -149,8 +174,4 @@ function render(i) {
   opsV.textContent = getV(p, "ops");
   terV.textContent = getV(p, "territory");
   thrV.textContent = getV(p, "threat");
-  const bars = parseInt(getV(p, "threatBars") || "5", 10);
-  barsB.innerHTML = "";
-  for (let b = 0; b < 10; b++) barsB.appendChild(el("span", "display:inline-block;width:10px;height:16px;background:" + (b < bars ? "#ff3b4e" : "rgba(255,59,78,0.18)") + ";border:1px solid rgba(255,59,78,0.45);"));
   bKeys.forEach(k => bNodes[k].textContent = getV(p, k));
-  ovP.textContent = getV(p, "overview");
