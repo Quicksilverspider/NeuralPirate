@@ -44,12 +44,18 @@ kvKeys.forEach(k => {
 
 const afC = el("div", P);
 afC.appendChild(el("div", H, "AFFILIATION & THREAT ///"));
-const orgV = el("div", "font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700;color:#49d6ff;margin-bottom:8px;");
-const opsV = el("div", "font-size:12.5px;margin-bottom:8px;");
-const terV = el("div", "font-size:13px;margin-bottom:8px;");
+const flagBox = el("div", "display:flex;align-items:center;gap:12px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #103b52;");
+const flagImg = el("img", "width:110px;height:66px;object-fit:contain;background:#02060c;border:1px solid #1f7a9c;padding:3px;");
+const orgWrap = el("div");
+const orgV = el("div", "font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;color:#49d6ff;");
+orgWrap.append(el("div", "font-size:10px;color:#6fa3bd;", "ORGANIZATION & ENSIGN"), orgV);
+flagBox.append(flagImg, orgWrap);
+
+const opsV = el("div", "font-size:12px;margin-bottom:6px;");
+const terV = el("div", "font-size:12.5px;margin-bottom:8px;");
 const thrV = el("div", "display:inline-block;border:1px solid #ff3b4e;background:rgba(255,59,78,0.22);color:#ff3b4e;padding:2px 10px;font-family:'Orbitron',sans-serif;font-weight:700;font-size:13px;");
 const barsB = el("div", "display:inline-flex;gap:3px;margin-left:10px;");
-afC.append(el("div", "font-size:10px;color:#6fa3bd;", "ORGANIZATION"), orgV, el("div", "font-size:10px;color:#6fa3bd;", "OPERATIONS"), opsV, el("div", "font-size:10px;color:#6fa3bd;", "TERRITORY"), terV, el("div", "font-size:10px;color:#6fa3bd;margin-bottom:4px;", "THREAT LEVEL"), thrV, barsB);
+afC.append(flagBox, el("div", "font-size:10px;color:#6fa3bd;", "OPERATIONS"), opsV, el("div", "font-size:10px;color:#6fa3bd;", "TERRITORY"), terV, el("div", "font-size:10px;color:#6fa3bd;margin-bottom:4px;", "THREAT LEVEL"), thrV, barsB);
 r1.append(pC, idC, afC);
 document.body.appendChild(r1);
 
@@ -101,7 +107,14 @@ function goPirate(n) {
   if (!pirates.length) return;
   idx = (n + pirates.length) % pirates.length;
   const p = pirates[idx];
-  pImg.src = "https://" + "commons.wikimedia.org/wiki/Special:FilePath/" + getV(p, "imgFile");
+  const base = "https://" + "commons.wikimedia.org/wiki/Special:FilePath/";
+
+  pImg.onerror = () => {
+    pImg.src = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='240' height='252'><rect width='100%' height='100%' fill='%23071220'/><text x='50%' y='50%' fill='%2349d6ff' font-family='monospace' font-size='14' text-anchor='middle'>NO PORTRAIT ON FILE</text></svg>";
+  };
+  pImg.src = base + getV(p, "imgFile");
+  flagImg.src = base + (getV(p, "flagFile") || "Pirate_Flag.svg");
+
   docTop.textContent = getV(p, "docId");
   nameEl.textContent = getV(p, "name");
   aliasEl.textContent = "ALIAS: " + getV(p, "alias");
