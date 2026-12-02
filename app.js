@@ -120,17 +120,26 @@ r2.append(biC, ovC, asC);
 document.body.appendChild(r2);
 
 const navBar = el("div", "display:flex;gap:10px;");
-const ftr = el("div", "display:flex;justify-content:space-between;align-items:center;padding:0 14px;border:1px solid #103b52;background:rgba(5,13,24,0.9);font-size:11px;color:#6fa3bd;");
-ftr.appendChild(el("div", "", "IMPERIAL INTELLIGENCE DIRECTORATE // SWIPE OR CLICK IMAGE TO BROWSE"));
-const fR = el("div", "display:flex;align-items:center;gap:10px;");
-const prevB = el("button", "background:#071220;border:1px solid #1f7a9c;color:#49d6ff;padding:4px 10px;cursor:pointer;font-family:'Share Tech Mono',monospace;", "PREV");
-const idxV = el("span", "color:#fff;font-weight:700;");
-const nextB = el("button", "background:#071220;border:1px solid #1f7a9c;color:#49d6ff;padding:4px 10px;cursor:pointer;font-family:'Share Tech Mono',monospace;", "NEXT");
-fR.append(prevB, idxV, nextB);
-ftr.appendChild(fR);
-document.body.append(navBar, ftr);
-
-const mediaSrc = (id, key, file) => localStorage.getItem(id + "_" + key) || (file ? "https://wikimedia.org" + encodeURIComponent(file) + "?width=400" : "");
+const wikiCache = {};
+function loadWikiMedia(im, fb, id, key, file) {
+  const saved = localStorage.getItem(id + "_" + key);
+  if (saved) { setBox(im, fb, saved); return; }
+  if (!file) { setBox(im, fb, ""); return; }
+  if (wikiCache[file]) { setBox(im, fb, wikiCache[file]); return; }
+  setBox(im, fb, "");
+  fetch("https://wikimedia.org:" + encodeURIComponent(file) + "&prop=imageinfo&iiprop=url&iiurlwidth=400&format=json&origin=*")
+    .then(r => r.json())
+    .then(d => {
+      const pages = d.query && d.query.pages ? Object.values(d.query.pages) : [];
+      const info = pages[0] && pages[0].imageinfo && pages[0].imageinfo[0];
+      const url = info ? (info.thumburl || info.url) : "";
+      if (url) {
+        wikiCache[file] = url;
+        if (getV(pirates[idx], "docId") === id) setBox(im, fb, url);
+      }
+    })
+    .catch(() => setBox(im, fb, ""));
+}
 
 function render(i) {
   if (!pirates.length) return;
@@ -154,8 +163,8 @@ function render(i) {
   assV.textContent = getV(p, "assessment");
   dirV.textContent = "DIRECTIVE: " + getV(p, "directive");
   seenV.textContent = "LAST INTERCEPT: " + getV(p, "lastDate") + " // " + getV(p, "lastCity");
-  setBox(pImg, pFb, mediaSrc(id, "portrait", getV(p, "imgFile")));
-  setBox(flagImg, fFb, mediaSrc(id, "flag", getV(p, "flagFile")));
+  loadWikiMedia(pImg, pFb, id, "portrait", getV(p, "imgFile"));
+  loadWikiMedia(flagImg, fFb, id, "flag", getV(p, "flagFile"));
   idxV.textContent = "RECORD " + (idx + 1) + " OF " + pirates.length;
   navBtns.forEach((b, j) => { b.style.borderColor = j === idx ? "#49d6ff" : "#103b52"; b.style.background = j === idx ? "rgba(73,214,255,0.18)" : "rgba(7,18,32,0.9)"; b.style.color = j === idx ? "#fff" : "#6fa3bd"; });
 }
