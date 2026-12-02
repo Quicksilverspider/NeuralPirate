@@ -22,7 +22,8 @@ fileInput.onchange = e => {
       c.width = img.width * sc; c.height = img.height * sc;
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
       const url = c.toDataURL("image/jpeg", 0.8);
-      try { localStorage.setItem(getV(pirates[idx], "docId") + "_" + activeTarget, url); } catch (_) {}
+      const id = getV(pirates[idx], "docId");
+      try { localStorage.setItem(id + "_" + activeTarget, url); } catch (_) {}
       setBox(activeTarget === "portrait" ? pImg : flagImg, activeTarget === "portrait" ? pFb : fFb, url);
     };
     img.src = ev.target.result;
@@ -30,7 +31,7 @@ fileInput.onchange = e => {
   r.readAsDataURL(f); fileInput.value = "";
 };
 
-const openPicker = t => { activeTarget = t; fileInput.click(); };
+let openPicker = t => { activeTarget = t; fileInput.click(); };
 const setBox = (im, fb, src) => {
   if (!src) { im.style.display = "none"; fb.style.display = "grid"; return; }
   fb.style.display = "none"; im.style.display = "block"; im.src = src;
@@ -41,7 +42,7 @@ const hdr = el("div", P + "display:flex;align-items:center;justify-content:space
 const hL = el("div", "display:flex;align-items:center;gap:16px;");
 hL.appendChild(el("div", "width:50px;height:50px;border:2px solid #49d6ff;border-radius:50%;display:grid;place-items:center;font-family:'Orbitron',sans-serif;font-weight:800;color:#49d6ff;", "IID"));
 const tW = el("div", "border-left:2px solid #49d6ff;padding-left:14px;");
-tW.append(el("div", "font-family:'Orbitron',sans-serif;font-size:18px;font-weight:700;letter-spacing:2px;color:#fff;", "IMPERIAL INTELLIGENCE DIRECTORATE"), el("div", "font-size:12px;color:#6fa3bd;letter-spacing:1.5px;", "DATABASE / CLASSIFIED PIRATE ARCHIVE // CLICK IMAGE TO REPLACE"));
+tW.append(el("div", "font-family:'Orbitron',sans-serif;font-size:18px;font-weight:700;letter-spacing:2px;color:#fff;", "IMPERIAL INTELLIGENCE DIRECTORATE"), el("div", "font-size:12px;color:#6fa3bd;letter-spacing:1.5px;", "DATABASE / CLASSIFIED PIRATE ARCHIVE // CLICK IMAGE TO SEARCH"));
 hL.appendChild(tW);
 const hR = el("div", "text-align:right;");
 const docTop = el("div", "font-size:11px;color:#6fa3bd;margin-bottom:4px;");
@@ -50,12 +51,13 @@ hdr.append(hL, hR);
 
 // 2. TOP CONTROLS & 3. PIRATE SELECTOR BAR
 const topCtrl = el("div", "display:flex;justify-content:space-between;align-items:center;padding:0 14px;border:1px solid #103b52;background:rgba(5,13,24,0.9);font-size:11px;color:#6fa3bd;");
-topCtrl.appendChild(el("div", "", "ARCHIVE NAVIGATION // SWIPE OR CLICK IMAGE TO BROWSE"));
+topCtrl.appendChild(el("div", "", "ARCHIVE NAVIGATION // SWIPE OR CLICK IMAGE TO SEARCH"));
 const fR = el("div", "display:flex;align-items:center;gap:10px;");
+const copyXmlB = el("button", "background:#0e2a42;border:1px solid #49d6ff;color:#49d6ff;padding:4px 12px;cursor:pointer;font-family:'Share Tech Mono',monospace;", "COPY XML");
 const prevB = el("button", "background:#071220;border:1px solid #1f7a9c;color:#49d6ff;padding:4px 12px;cursor:pointer;font-family:'Share Tech Mono',monospace;", "PREV");
 const idxV = el("span", "color:#fff;font-weight:700;");
 const nextB = el("button", "background:#071220;border:1px solid #1f7a9c;color:#49d6ff;padding:4px 12px;cursor:pointer;font-family:'Share Tech Mono',monospace;", "NEXT");
-fR.append(prevB, idxV, nextB);
+fR.append(copyXmlB, prevB, idxV, nextB);
 topCtrl.appendChild(fR);
 const navBar = el("div", "display:flex;gap:10px;");
 document.body.append(hdr, topCtrl, navBar);
@@ -129,64 +131,101 @@ r2.append(biC, ovC, asC);
 document.body.append(r1, r2);
 const SEARCH_TERMS = {
   "IID-PR1718-01": ["Blackbeard pirate", "pirate flag skull"],
-  "IID-PR1719-02": ["Woodes Rogers Nassau", "pirate ship 1718"],
-  "IID-PR1718-03": ["Stede Bonnet", "pirate sloop"],
-  "IID-PR1720-04": ["Calico Jack Rackham", "Jolly Roger cutlasses"],
-  "IID-PR1695-05": ["Henry Every pirate", "Mughal treasure ship"]
+  "IID-PR1719-02": ["Woodes Rogers", "pirate ship"],
+  "IID-PR1718-03": ["Stede Bonnet", "Jolly Roger flag"],
+  "IID-PR1720-04": ["Calico Jack Rackham", "pirate cutlasses flag"],
+  "IID-PR1695-05": ["Henry Every pirate", "Mughal ship"]
 };
-const apiCache = {};
 
-function fetchMetOrArchive(im, fb, id, term) {
-  if (!term) { fb.textContent = "NO IMAGE\n[CLICK TO ADD]"; setBox(im, fb, ""); return; }
-  if (apiCache[term]) { setBox(im, fb, apiCache[term]); return; }
-  fb.textContent = "SEARCHING...";
-  setBox(im, fb, "");
+const modal = el("div", "display:none;position:fixed;inset:0;background:rgba(2,6,12,0.92);z-index:999;place-items:center;padding:20px;");
+const mBox = el("div", P + "width:860px;max-height:85vh;overflow-y:auto;box-shadow:0 0 30px #000;");
+const mTop = el("div", H);
+const mTitle = el("span", "", "ONLINE ARCHIVE IMAGE SEARCH //");
+const mClose = el("button", "background:#ff3b4e;border:none;color:#fff;padding:2px 10px;cursor:pointer;font-family:'Orbitron',sans-serif;font-weight:700;", "X");
+mClose.onclick = () => { modal.style.display = "none"; };
+mTop.append(mTitle, mClose);
 
-  fetch("https://metmuseum.org" + encodeURIComponent(term))
-    .then(r => r.json())
-    .then(d => {
-      if (!d.objectIDs || !d.objectIDs.length) throw new Error("No Met ID");
-      return fetch("https://metmuseum.org" + d.objectIDs[0]);
-    })
-    .then(r => r.json())
-    .then(obj => {
-      const url = obj.primaryImageSmall || obj.primaryImage;
-      if (!url) throw new Error("No Met URL");
-      apiCache[term] = url;
-      if (getV(pirates[idx], "docId") === id) {
-        im.onerror = () => { fb.textContent = "NO IMAGE\n[CLICK TO ADD]"; setBox(im, fb, ""); };
-        setBox(im, fb, url);
-      }
-    })
-    .catch(() => {
-      fetch("https://archive.org" + encodeURIComponent(term + " AND mediatype:image") + "&fl[]=identifier&rows=1&output=json")
-        .then(r => r.json())
-        .then(d => {
-          const doc = d.response && d.response.docs && d.response.docs[0];
-          if (!doc) throw new Error("No IA doc");
-          const url = "https://archive.org" + doc.identifier;
-          apiCache[term] = url;
-          if (getV(pirates[idx], "docId") === id) {
-            im.onerror = () => { fb.textContent = "NO IMAGE\n[CLICK TO ADD]"; setBox(im, fb, ""); };
-            setBox(im, fb, url);
-          }
-        })
-        .catch(() => {
-          if (getV(pirates[idx], "docId") === id) {
-            fb.textContent = "NO IMAGE\n[CLICK TO ADD]";
-            setBox(im, fb, "");
-          }
-        });
-    });
+const mBar = el("div", "display:flex;gap:8px;margin-bottom:12px;");
+const mQuery = el("input", "flex:1;background:#040a14;border:1px solid #49d6ff;color:#fff;padding:6px 10px;font-family:'Share Tech Mono',monospace;");
+const mSearchBtn = el("button", "background:#0e2a42;border:1px solid #49d6ff;color:#49d6ff;padding:6px 14px;cursor:pointer;font-family:'Orbitron',sans-serif;font-size:11px;", "SEARCH ALL SOURCES");
+const mPcBtn = el("button", "background:#071220;border:1px solid #1f7a9c;color:#d8f3ff;padding:6px 12px;cursor:pointer;font-family:'Orbitron',sans-serif;font-size:11px;", "BROWSE PC");
+mBar.append(mQuery, mSearchBtn, mPcBtn);
+
+const mGrid = el("div", "display:grid;grid-template-columns:repeat(4,1fr);gap:10px;");
+mBox.append(mTop, mBar, mGrid);
+modal.appendChild(mBox);
+document.body.appendChild(modal);
+
+function applyChosenUrl(url) {
+  const p = pirates[idx], id = getV(p, "docId");
+  const attr = activeTarget === "portrait" ? "data-imgFile" : "data-flagFile";
+  p.setAttribute(attr, url);
+  try { localStorage.setItem(id + "_" + activeTarget, url); } catch (_) {}
+  setBox(activeTarget === "portrait" ? pImg : flagImg, activeTarget === "portrait" ? pFb : fFb, url);
+  modal.style.display = "none";
 }
 
-function loadMediaChain(im, fb, id, key, term) {
+function addThumb(src, label) {
+  const card = el("div", "border:1px solid #1f7a9c;background:#040a14;padding:6px;cursor:pointer;text-align:center;");
+  const img = el("img", "width:100%;height:130px;object-fit:contain;display:block;margin-bottom:4px;");
+  img.referrerPolicy = "no-referrer";
+  img.onerror = () => card.remove();
+  img.src = src;
+  card.append(img, el("div", "font-size:10px;color:#6fa3bd;", label));
+  card.onclick = () => applyChosenUrl(src);
+  mGrid.appendChild(card);
+}
+
+function searchAllOnlineSources(q) {
+  mGrid.innerHTML = "";
+  if (!q) return;
+  fetch("https://metmuseum.org" + encodeURIComponent(q))
+    .then(r => r.json()).then(d => (d.objectIDs || []).slice(0, 4).forEach(oid =>
+      fetch("https://metmuseum.org" + oid)
+        .then(r => r.json()).then(o => { if (o.primaryImageSmall) addThumb(o.primaryImageSmall, "MET MUSEUM"); })
+    )).catch(() => {});
+  fetch("https://artic.edu" + encodeURIComponent(q) + "&fields=id,title,image_id&limit=4")
+    .then(r => r.json()).then(d => (d.data || []).forEach(a => {
+      if (a.image_id) addThumb("https://artic.edu" + a.image_id + "/full/400,/0/default.jpg", "ART INST. CHICAGO");
+    })).catch(() => {});
+  fetch("https://archive.org" + encodeURIComponent(q + " AND mediatype:image") + "&fl[]=identifier&rows=4&output=json")
+    .then(r => r.json()).then(d => ((d.response && d.response.docs) || []).forEach(doc =>
+      addThumb("https://archive.org" + doc.identifier, "INTERNET ARCHIVE")
+    )).catch(() => {});
+  fetch("https://wikimedia.org|drawing+" + encodeURIComponent(q) + "&gsrnamespace=6&gsrlimit=4&prop=imageinfo&iiprop=url&iiurlwidth=400&format=json&origin=*")
+    .then(r => r.json()).then(d => Object.values((d.query && d.query.pages) || {}).forEach(pg => {
+      const u = pg.imageinfo && pg.imageinfo[0] && (pg.imageinfo[0].thumburl || pg.imageinfo[0].url);
+      if (u) addThumb(u, "WIKIMEDIA");
+    })).catch(() => {});
+}
+
+openPicker = target => {
+  activeTarget = target;
+  const id = getV(pirates[idx], "docId");
+  const terms = SEARCH_TERMS[id] || [getV(pirates[idx], "name"), getV(pirates[idx], "org")];
+  const defaultQ = target === "portrait" ? terms[0] : terms[1];
+  mTitle.textContent = "SELECT " + target.toUpperCase() + " // " + getV(pirates[idx], "name");
+  mQuery.value = defaultQ;
+  modal.style.display = "grid";
+  searchAllOnlineSources(defaultQ);
+};
+
+mSearchBtn.onclick = () => searchAllOnlineSources(mQuery.value);
+mPcBtn.onclick = () => { modal.style.display = "none"; fileInput.click(); };
+
+function loadMediaChain(im, fb, id, key, xmlVal) {
   const saved = localStorage.getItem(id + "_" + key);
   if (saved) { setBox(im, fb, saved); return; }
+  if (xmlVal) {
+    const src = xmlVal.startsWith("http") || xmlVal.startsWith("images/") ? xmlVal : "images/" + xmlVal;
+    im.onerror = () => { fb.textContent = "NO IMAGE\n[CLICK TO SEARCH]"; setBox(im, fb, ""); };
+    setBox(im, fb, src);
+    return;
+  }
   const exts = key === "flag" ? [".png", ".svg", ".jpg"] : [".jpg", ".png", ".webp"];
   let step = 0;
   function tryLocal() {
-    if (step >= exts.length) { fetchMetOrArchive(im, fb, id, term); return; }
+    if (step >= exts.length) { fb.textContent = "NO IMAGE\n[CLICK TO SEARCH]"; setBox(im, fb, ""); return; }
     const path = "images/" + id + "_" + key + exts[step++];
     im.onerror = tryLocal;
     setBox(im, fb, path);
@@ -216,12 +255,24 @@ function render(i) {
   assV.textContent = getV(p, "assessment");
   dirV.textContent = "DIRECTIVE: " + getV(p, "directive");
   seenV.textContent = "LAST INTERCEPT: " + getV(p, "lastDate") + " // " + getV(p, "lastCity");
-  const terms = SEARCH_TERMS[id] || ["", ""];
-  loadMediaChain(pImg, pFb, id, "portrait", terms[0]);
-  loadMediaChain(flagImg, fFb, id, "flag", terms[1]);
+  loadMediaChain(pImg, pFb, id, "portrait", getV(p, "imgFile"));
+  loadMediaChain(flagImg, fFb, id, "flag", getV(p, "flagFile"));
   idxV.textContent = "RECORD " + (idx + 1) + " OF " + pirates.length;
   navBtns.forEach((b, j) => { b.style.borderColor = j === idx ? "#49d6ff" : "#103b52"; b.style.background = j === idx ? "rgba(73,214,255,0.18)" : "rgba(7,18,32,0.9)"; b.style.color = j === idx ? "#fff" : "#6fa3bd"; });
 }
+
+copyXmlB.onclick = () => {
+  const lt = String.fromCharCode(60);
+  const header = lt + '?xml version="1.0" encoding="UTF-8"?>\n' + lt + 'div id="archive">\n';
+  const rows = pirates.map(p => {
+    const attrs = Array.from(p.attributes).map(a => '    ' + a.name + '="' + a.value.replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '"').join("\n");
+    return '  ' + lt + 'div\n' + attrs + '>' + lt + '/div>';
+  }).join("\n\n");
+  navigator.clipboard.writeText(header + rows + '\n' + lt + '/div>').then(() => {
+    copyXmlB.textContent = "XML COPIED!";
+    setTimeout(() => { copyXmlB.textContent = "COPY XML"; }, 2000);
+  });
+};
 
 prevB.onclick = () => render(idx - 1);
 nextB.onclick = () => render(idx + 1);
