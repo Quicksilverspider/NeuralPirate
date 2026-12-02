@@ -27,11 +27,8 @@
     <lastDate>1718 - 05 - 22</lastDate>
     <lastCity>CHARLES TOWN</lastCity>
     <overview>Notorious privateer turned pirate captain operating across the West Indies and North American colonies. Mentored by Benjamin Hornigold prior to seizing the French slave ship La Concorde and refitting it into Queen Anne's Revenge.</overview>
-    <operations>OP-1717: Captured La Concorde off Martinique. OP-1718: Blockaded Charles Town harbor for six days with a four-ship flotilla to ransom medical supplies.</operations>
-    <associates>BENJAMIN HORNIGOLD (Former Mentor) // STEDE BONNET (Allied Captain) // ISRAEL HANDS (Sailing Master)</associates>
-    <locations>NASSAU, NEW PROVIDENCE (Operational Hub) // OCRACOKE INLET, NORTH CAROLINA (Primary Anchorage)</locations>
-    <evidence>ITEM #1718-A: Recovered medicine chest manifest from Charles Town blockade. ITEM #1718-B: Flag bearing horned skeleton and pierced red heart.</evidence>
-    <communications>DISPATCH TO GOVERNOR: Threatened execution of hostages unless medical chest was delivered immediately.</communications>
+    <operations>Captured La Concorde off Martinique; blockaded Charles Town harbor for six days with a four-ship flotilla to ransom medical supplies.</operations>
+    <associates>Benjamin Hornigold (Mentor) // Stede Bonnet (Ally) // Israel Hands (Sailing Master)</associates>
   </pirate>
 
   <pirate>
@@ -56,16 +53,13 @@
     <retina>UNAVAILABLE</retina>
     <clearance>PARDONED</clearance>
     <imgFile>Benjamin_Hornigold_receives_his_pardon.jpg</imgFile>
-    <assessment>Veteran English privateer who mentored Edward Teach. Refused to attack British-flagged vessels, resulting in mutiny by his own crew before accepting the King's Pardon.</assessment>
-    <directive>Monitor asset closely. Currently operating as a contracted pirate hunter for Governor Woodes Rogers.</directive>
+    <assessment>Veteran English privateer who mentored Edward Teach. Refused to attack British-flagged vessels, resulting in mutiny before accepting the King's Pardon.</assessment>
+    <directive>Monitor asset closely. Operating as a contracted pirate hunter for Governor Woodes Rogers.</directive>
     <lastDate>1719 - 11 - 12</lastDate>
     <lastCity>NEW PROVIDENCE</lastCity>
     <overview>One of the primary architects of the Nassau pirate haven following the War of the Spanish Succession. Commanded the sloop Ranger alongside second-in-command Edward Teach.</overview>
-    <operations>OP-1716: Seized Spanish treasure salvage vessels off Florida. OP-1718: Accepted royal pardon and pursued former allies including Stede Bonnet and Calico Jack.</operations>
-    <associates>EDWARD 'BLACKBEARD' TEACH (Protege) // WOODES ROGERS (Royal Governor) // HENRY JENNINGS (Rival)</associates>
-    <locations>NASSAU HARBOR (Command Base) // HONDURAS COAST (Final Known Heading)</locations>
-    <evidence>ITEM #1718-P: Signed Royal Pardon certificate issued at New Providence.</evidence>
-    <communications>REPORT TO GOVERNOR ROGERS: Confirmed capture of ten former associates in Bahamian waters.</communications>
+    <operations>Seized Spanish treasure salvage vessels off Florida; later accepted royal pardon and pursued former allies.</operations>
+    <associates>Edward 'Blackbeard' Teach (Protege) // Woodes Rogers (Royal Governor) // Henry Jennings (Rival)</associates>
   </pirate>
 
   <pirate>
@@ -94,12 +88,9 @@
     <directive>Subject apprehended by Colonel William Rhett at Cape Fear River. Awaiting admiralty trial in Charles Town.</directive>
     <lastDate>1718 - 09 - 27</lastDate>
     <lastCity>CAPE FEAR</lastCity>
-    <overview>Known as the Gentleman Pirate. Suffered severe combat wounds early in his career and temporarily handed command of his sloop Revenge to Blackbeard, who later betrayed and marooned him.</overview>
-    <operations>OP-1717: Burned Barbadian merchant sloops to conceal origins. OP-1718: Renamed vessel Royal James after Blackbeard's betrayal.</operations>
-    <associates>EDWARD 'BLACKBEARD' TEACH (Former Ally / Betrayer) // COLONEL WILLIAM RHETT (Capturing Officer)</associates>
-    <locations>BRIDGETOWN, BARBADOS (Origin) // CAPE FEAR RIVER (Capture Site)</locations>
-    <evidence>ITEM #1718-R: Ship's ledger showing wages paid in cash rather than standard pirate shares.</evidence>
-    <communications>LETTER TO GOVERNOR JOHNSON: Pleaded for clemency prior to scheduled execution.</communications>
+    <overview>Known as the Gentleman Pirate. Temporarily handed command of his sloop Revenge to Blackbeard, who later betrayed and marooned him.</overview>
+    <operations>Burned Barbadian merchant sloops to conceal origins; renamed vessel Royal James after Blackbeard's betrayal.</operations>
+    <associates>Edward 'Blackbeard' Teach (Former Ally) // Colonel William Rhett (Capturing Officer)</associates>
   </pirate>
 
   <pirate>
@@ -124,16 +115,13 @@
     <retina>UNAVAILABLE</retina>
     <clearance>CAPTURED</clearance>
     <imgFile>Calico_Jack_Rackham.jpg</imgFile>
-    <assessment>Deposed Charles Vane as captain after Vane refused to engage a French man-of-war. Famous for flying the classic skull-and-crossed-cutlasses Jolly Roger.</assessment>
-    <directive>Apprehended while anchored intoxicated off Jamaica. Transfer to Port Royal gallows authorized.</directive>
+    <assessment>Deposed Charles Vane as captain after Vane refused to engage a French man-of-war. Famous for flying the skull-and-crossed-cutlasses Jolly Roger.</assessment>
+    <directive>Apprehended while anchored off Jamaica. Transfer to Port Royal gallows authorized.</directive>
     <lastDate>1720 - 10 - 20</lastDate>
     <lastCity>PORT ROYAL</lastCity>
-    <overview>Named for the brightly colored calico clothing he favored. Recruited Anne Bonny and Mary Read onto his fast sloop William, raiding small fishing vessels and coastal sloops around Jamaica.</overview>
-    <operations>OP-1718: Seized Kingston merchantman. OP-1720: Stole armed sloop William from Nassau harbor.</operations>
-    <associates>ANNE BONNY (Co-Commander) // MARY READ (Crew Operative) // CHARLES VANE (Deposed Captain)</associates>
-    <locations>PORT ROYAL, JAMAICA (Execution Site) // DRY HARBOUR BAY (Sighting Zone)</locations>
-    <evidence>ITEM #1720-F: Black ensign bearing white skull above two crossed cutlasses.</evidence>
-    <communications>TESTIMONY OF ANNE BONNY: Recorded final cell exchange criticizing Rackham's failure to fight.</communications>
+    <overview>Named for the brightly colored calico clothing he favored. Recruited Anne Bonny and Mary Read onto his fast sloop William.</overview>
+    <operations>Seized Kingston merchantman; stole armed sloop William from Nassau harbor.</operations>
+    <associates>Anne Bonny (Co-Commander) // Mary Read (Crew Operative) // Charles Vane (Deposed Captain)</associates>
   </pirate>
 
   <pirate>
@@ -158,12 +146,12 @@
     <retina>UNAVAILABLE</retina>
     <clearance>AT LARGE</clearance>
     <imgFile>Captain_Henry_Every_pirate.jpg</imgFile>
-    <assessment>Executed the most profitable pirate raid in history, capturing the Mughal treasure ship Ganj-i-Sawai carrying gold and jewels worth over £600,000. Evaded a worldwide manhunt.</assessment>
+    <assessment>Executed the most profitable pirate raid in history, capturing the Mughal treasure ship Ganj-i-Sawai. Evaded a worldwide manhunt.</assessment>
     <directive>Global crown bounty active. Subject vanished after bribed landing in Nassau; presumed operating under deep cover.</directive>
     <lastDate>1696 - 06 - 10</lastDate>
     <lastCity>NASSAU</lastCity>
-    <overview>Former Royal Navy midshipman who led a mutiny aboard the warship Charles II, renaming her Fancy. Allied with Thomas Tew to intercept the annual Mughal pilgrimage convoy.</overview>
-    <operations>OP-1694: Seized Charles II at Corunna. OP-1695: Captured Fateh Muhammed and Ganj-i-Sawai off Surat.</operations>
-    <associates>THOMAS TEW (Allied Captain) // WILLIAM MAYS (Co-Raider)</associates>
-    <locations>SURAT, INDIA (Primary Raid Zone) // NASSAU, BAHAMAS (Dispersal Point)</locations>
-    <evidence>ITEM #1695-B: East India Company proclamation offering £500 reward plus £500 from the Crown.</evidence>
+    <overview>Former Royal Navy midshipman who led a mutiny aboard the warship Charles II, renaming her Fancy. Allied with Thomas Tew to intercept the Mughal convoy.</overview>
+    <operations>Seized Charles II at Corunna; captured Fateh Muhammed and Ganj-i-Sawai off Surat.</operations>
+    <associates>Thomas Tew (Allied Captain) // William Mays (Co-Raider)</associates>
+  </pirate>
+</archive>
