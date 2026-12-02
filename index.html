@@ -21,22 +21,23 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html, body {
+    html {
       background: #03070d;
-      color: var(--text-main);
-      font-family: 'Rajdhani', sans-serif;
-      margin: 0 auto;
-      width: 1024px;
-      min-height: 768px;
+      display: flex;
+      justify-content: center;
+      min-height: 100%;
     }
 
-    .hud-frame {
+    /* Exact 1024 x 768 Grid directly on BODY — no wrapper tag needed! */
+    body {
       width: 1024px;
       height: 768px;
       padding: 16px;
+      color: var(--text-main);
+      font-family: 'Rajdhani', sans-serif;
       background:
-        linear-gradient(rgba(73, 214, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(73, 214, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(rgba(73, 214, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(73, 214, 255, 0.04) 1px, transparent 1px),
         linear-gradient(180deg, #050d18 0%, #040a14 100%);
       background-size: 24px 24px, 24px 24px, 100% 100%;
       border: 1px solid var(--cyan-dim);
@@ -156,5 +157,3 @@
 
     nav.tab-bar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
     .tab-btn { background: var(--bg-panel); border: 1px solid var(--cyan-dim); color: var(--text-muted); font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; cursor: pointer; }
-    .tab-btn.active { background: rgba(73, 214, 255, 0.16); border-color: var(--cyan-bright); color: #ffffff; box-shadow: inset 0 0 14px rgba(73, 214, 255, 0.35); }
-
