@@ -2,99 +2,176 @@ let pirates = [];
 let idx = 0;
 let startX = 0;
 
+function el(tag, css, text) {
+  const n = document.createElement(tag);
+  if (css) n.style.cssText = css;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
 function textOf(node, tag) {
-  const el = node.getElementsByTagName(tag)[0];
-  return el ? el.textContent.trim() : "";
+  const target = node.getElementsByTagName(tag)[0];
+  return target ? target.textContent.trim() : "";
 }
 
-function setField(key, val) {
-  const el = document.querySelector(`[data-f="${key}"]`);
-  if (el) el.textContent = val;
-}
+const panelCss = "background:rgba(7,18,32,0.92);border:1px solid #1f7a9c;padding:12px 14px;";
+const hdrCss = "display:flex;justify-content:space-between;border-bottom:1px solid #103b52;padding-bottom:4px;margin-bottom:8px;font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:1.8px;color:#49d6ff;font-weight:700;";
 
-function renderPirate() {
-  if (!pirates.length) return;
-  const p = pirates[idx];
+document.body.style.cssText += "display:grid;grid-template-rows:auto auto auto 48px 34px;gap:10px;border:1px solid #103b52;";
 
-  const imgFile = textOf(p, "imgFile");
-  const imgUrl = "https://" + "commons.wikimedia.org/wiki/Special:FilePath/" + imgFile;
-  document.querySelector('[data-f="portrait"]').src = imgUrl;
-  document.querySelector('[data-f="cctv"]').src = imgUrl;
+// 1. HEADER
+const header = el("div", "background:rgba(7,18,32,0.92);border:1px solid #1f7a9c;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;");
+const hLeft = el("div", "display:flex;align-items:center;gap:16px;");
+hLeft.appendChild(el("div", "width:52px;height:52px;border:2px solid #49d6ff;border-radius:50%;display:grid;place-items:center;font-family:'Orbitron',sans-serif;font-weight:800;color:#49d6ff;font-size:16px;", "IID"));
+const tWrap = el("div", "border-left:2px solid #49d6ff;padding-left:14px;");
+tWrap.appendChild(el("div", "font-family:'Orbitron',sans-serif;font-size:18px;font-weight:700;letter-spacing:2px;color:#fff;", "IMPERIAL INTELLIGENCE DIRECTORATE"));
+tWrap.appendChild(el("div", "font-size:12px;color:#6fa3bd;letter-spacing:1.5px;margin-top:2px;", "DATABASE / CLASSIFIED PIRATE ARCHIVE"));
+const acc = el("div", "font-size:12px;letter-spacing:1.5px;margin-top:4px;", "ACCESS LEVEL ");
+acc.appendChild(el("span", "background:rgba(73,214,255,0.18);border:1px solid #49d6ff;color:#49d6ff;padding:1px 8px;font-weight:700;", "OMEGA"));
+tWrap.appendChild(acc);
+hLeft.appendChild(tWrap);
 
-  setField("docId", textOf(p, "docId"));
-  setField("docCode", textOf(p, "docId"));
-  setField("name", textOf(p, "name"));
-  setField("alias", textOf(p, "alias"));
-  setField("designation", textOf(p, "designation"));
-  setField("species", textOf(p, "species"));
-  setField("gender", textOf(p, "gender"));
-  setField("age", textOf(p, "age"));
-  setField("height", textOf(p, "height"));
-  setField("occupation", textOf(p, "occupation"));
-  setField("location", textOf(p, "location"));
-  setField("org", textOf(p, "org"));
-  setField("ops", textOf(p, "ops"));
-  setField("territory", textOf(p, "territory"));
-  setField("threat", textOf(p, "threat"));
-  setField("bioId", textOf(p, "bioId"));
-  setField("dna", textOf(p, "dna"));
-  setField("face", textOf(p, "face"));
-  setField("retina", textOf(p, "retina"));
-  setField("clearance", textOf(p, "clearance"));
-  setField("overview", textOf(p, "overview"));
-  setField("operations", textOf(p, "operations"));
-  setField("associates", textOf(p, "associates"));
-  setField("assessment", textOf(p, "assessment"));
-  setField("directive", textOf(p, "directive"));
-  setField("lastDate", textOf(p, "lastDate"));
-  setField("lastCity", textOf(p, "lastCity"));
-  setField("pageNum", `PAGE 0${idx + 1} / 0${pirates.length}`);
+const hRight = el("div", "text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px;");
+const docTop = el("div", "font-size:11px;color:#6fa3bd;letter-spacing:1px;");
+const strip = el("div", "display:flex;align-items:center;gap:14px;");
+strip.appendChild(el("div", "border:1px solid #ff3b4e;background:rgba(255,59,78,0.22);color:#ff3b4e;padding:3px 10px;font-family:'Orbitron',sans-serif;font-weight:700;font-size:13px;letter-spacing:1.5px;", "TOP SECRET"));
+const sys = el("div", "font-size:13px;letter-spacing:1.5px;color:#6fa3bd;", "SYSTEM STATUS: ");
+sys.appendChild(el("span", "color:#49d6ff;font-weight:700;", "ONLINE"));
+strip.appendChild(sys);
+hRight.appendChild(docTop);
+hRight.appendChild(strip);
+header.appendChild(hLeft);
+header.appendChild(hRight);
+document.body.appendChild(header);
 
-  const barCount = parseInt(textOf(p, "threatBars") || "5", 10);
-  const barsBox = document.querySelector('[data-f="bars"]');
-  if (barsBox) {
-    barsBox.innerHTML = "";
-    for (let i = 0; i < 10; i++) {
-      const bar = document.createElement("span");
-      bar.style.width = "8px";
-      bar.style.height = "14px";
-      bar.style.background = i < barCount ? "#ff3b4e" : "rgba(255,59,78,0.2)";
-      barsBox.appendChild(bar);
-    }
-  }
+// 2. TOP ROW
+const topRow = el("div", "display:grid;grid-template-columns:240px 1fr 330px;gap:10px;align-items:stretch;");
+const pCard = el("div", "background:rgba(7,18,32,0.92);border:1px solid #1f7a9c;padding:8px;display:flex;");
+const pFrame = el("div", "width:100%;height:252px;border:1px solid #1f7a9c;overflow:hidden;background:#091726;");
+const portraitImg = el("img", "width:100%;height:100%;object-fit:cover;filter:contrast(1.08) sepia(0.18);");
+pFrame.appendChild(portraitImg);
+pCard.appendChild(pFrame);
 
-  document.querySelectorAll("[data-pbtn]").forEach((btn, i) => {
-    const active = i === idx;
-    btn.style.background = active ? "rgba(73,214,255,0.22)" : "rgba(7,18,32,0.92)";
-    btn.style.borderColor = active ? "#49d6ff" : "#103b52";
-    btn.style.color = active ? "#ffffff" : "#6fa3bd";
-  });
-}
+const idCard = el("div", panelCss);
+const idHdr = el("div", hdrCss);
+idHdr.appendChild(el("span", "", "SUBJECT IDENTIFICATION"));
+idHdr.appendChild(el("span", "color:#1f7a9c;", "///"));
+idCard.appendChild(idHdr);
+const nameEl = el("div", "font-family:'Orbitron',sans-serif;font-size:21px;font-weight:800;letter-spacing:1.5px;color:#fff;line-height:1.15;");
+const aliasRow = el("div", "font-size:12px;letter-spacing:1.5px;margin:5px 0 10px 0;color:#6fa3bd;", "ALIAS / IDENTITY: ");
+const aliasVal = el("span", "background:rgba(255,59,78,0.22);border:1px solid #ff3b4e;color:#ff3b4e;padding:1px 6px;font-weight:700;");
+aliasRow.appendChild(aliasVal);
+idCard.appendChild(nameEl);
+idCard.appendChild(aliasRow);
 
-function goPirate(newIdx) {
-  if (!pirates.length) return;
-  idx = (newIdx + pirates.length) % pirates.length;
-  renderPirate();
-}
+const kvBox = el("div", "display:flex;flex-direction:column;gap:5px;font-size:13px;letter-spacing:1px;");
+const kvTags = ["designation", "species", "gender", "age", "height", "occupation", "location"];
+const kvLabels = ["DESIGNATION", "SPECIES", "GENDER", "AGE ESTIMATE", "HEIGHT", "OCCUPATION", "LAST KNOWN LOCATION"];
+const kvNodes = {};
+kvLabels.forEach((lbl, i) => {
+  const row = el("div", "display:grid;grid-template-columns:165px 1fr;border-bottom:1px solid rgba(16,59,82,0.45);padding-bottom:2px;");
+  row.appendChild(el("span", "color:#6fa3bd;", lbl));
+  const val = el("span");
+  row.appendChild(val);
+  kvBox.appendChild(row);
+  kvNodes[kvTags[i]] = val;
+});
+idCard.appendChild(kvBox);
 
-document.addEventListener("touchstart", e => {
-  startX = e.changedTouches[0].screenX;
-}, { passive: true });
+const affCard = el("div", panelCss);
+const affHdr = el("div", hdrCss);
+affHdr.appendChild(el("span", "", "AFFILIATION & THREAT"));
+affHdr.appendChild(el("span", "color:#1f7a9c;", "///"));
+affCard.appendChild(affHdr);
+const orgRow = el("div", "display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;");
+const orgLeft = el("div", "display:flex;align-items:center;gap:10px;");
+orgLeft.appendChild(el("div", "width:42px;height:42px;border:1px solid #ff3b4e;background:rgba(255,59,78,0.12);display:grid;place-items:center;color:#ff3b4e;font-family:'Orbitron',sans-serif;font-weight:800;font-size:18px;", "X"));
+const orgTxt = el("div");
+orgTxt.appendChild(el("div", "font-size:10px;color:#6fa3bd;", "ORGANIZATION"));
+const orgVal = el("div", "font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;");
+orgTxt.appendChild(orgVal);
+orgLeft.appendChild(orgTxt);
+orgRow.appendChild(orgLeft);
+orgRow.appendChild(el("div", "width:84px;height:54px;border:1px solid #1f7a9c;background:radial-gradient(circle at 60% 40%,rgba(255,59,78,0.5) 0 4px,transparent 5px),#07192b;"));
+affCard.appendChild(orgRow);
 
-document.addEventListener("touchend", e => {
-  const diff = e.changedTouches[0].screenX - startX;
-  if (Math.abs(diff) > 60) {
-    goPirate(diff < 0 ? idx + 1 : idx - 1);
-  }
-}, { passive: true });
+const opsBlk = el("div", "margin-bottom:7px;");
+opsBlk.appendChild(el("div", "font-size:11px;color:#6fa3bd;letter-spacing:1.2px;", "KNOWN OPERATIONS"));
+const opsVal = el("div", "font-size:12.5px;line-height:1.25;");
+opsBlk.appendChild(opsVal);
+affCard.appendChild(opsBlk);
 
-fetch("pirates.xml?v=" + Date.now())
-  .then(res => res.text())
-  .then(xmlText => {
-    const doc = new DOMParser().parseFromString(xmlText, "text/xml");
-    pirates = Array.from(doc.getElementsByTagName("pirate"));
-    renderPirate();
-  })
-  .catch(err => {
-    setField("overview", "Error loading pirates.xml: " + err.message);
-  });
+const terrBlk = el("div", "margin-bottom:7px;");
+terrBlk.appendChild(el("div", "font-size:11px;color:#6fa3bd;letter-spacing:1.2px;", "TERRITORY"));
+const terrVal = el("div", "font-size:13px;");
+terrBlk.appendChild(terrVal);
+affCard.appendChild(terrBlk);
+
+const thrBlk = el("div");
+thrBlk.appendChild(el("div", "font-size:11px;color:#6fa3bd;letter-spacing:1.2px;", "THREAT LEVEL"));
+const thrRow = el("div", "display:flex;align-items:center;gap:10px;margin-top:4px;");
+const thrBadge = el("div", "border:1px solid #ff3b4e;background:rgba(255,59,78,0.22);color:#ff3b4e;padding:2px 10px;font-family:'Orbitron',sans-serif;font-weight:700;font-size:13px;letter-spacing:1.5px;");
+const barsBox = el("div", "display:flex;gap:3px;");
+thrRow.appendChild(thrBadge);
+thrRow.appendChild(barsBox);
+thrBlk.appendChild(thrRow);
+affCard.appendChild(thrBlk);
+
+topRow.appendChild(pCard);
+topRow.appendChild(idCard);
+topRow.appendChild(affCard);
+document.body.appendChild(topRow);
+
+// 3. MIDDLE ROW
+const midRow = el("div", "display:grid;grid-template-columns:330px 1fr 330px;gap:10px;align-items:stretch;");
+const bioCard = el("div", panelCss);
+const bioHdr = el("div", hdrCss);
+bioHdr.appendChild(el("span", "", "BIOMETRIC DATA"));
+bioHdr.appendChild(el("span", "color:#1f7a9c;", "//"));
+bioCard.appendChild(bioHdr);
+const bioSplit = el("div", "display:grid;grid-template-columns:116px 1fr;gap:12px;height:200px;");
+const fpBox = el("div", "border:1px solid #1f7a9c;background:rgba(5,16,28,0.9);display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:10px 6px;");
+fpBox.appendChild(el("div", "width:72px;height:96px;border:2px dashed #49d6ff;border-radius:36px;display:grid;place-items:center;color:#49d6ff;font-size:11px;", "PRINT"));
+const bioIdWrap = el("div", "width:100%;border-top:1px solid #103b52;padding-top:6px;text-align:center;");
+bioIdWrap.appendChild(el("div", "font-size:10px;color:#6fa3bd;", "BIOMETRIC ID"));
+const bioIdVal = el("div", "font-size:13px;font-weight:700;color:#49d6ff;");
+bioIdWrap.appendChild(bioIdVal);
+fpBox.appendChild(bioIdWrap);
+
+const bioList = el("div", "display:flex;flex-direction:column;justify-content:space-between;padding:2px 0;");
+const bMetrics = [["DNA", "DNA MATCH", "dna"], ["ID", "FACIAL RECOGNITION", "face"], ["EYE", "RETINA SCAN", "retina"], ["SEC", "STATUS", "clearance"]];
+const bNodes = {};
+bMetrics.forEach((m, i) => {
+  const item = el("div", "display:flex;align-items:center;gap:10px;" + (i < 3 ? "border-bottom:1px solid rgba(16,59,82,0.45);padding-bottom:4px;" : ""));
+  item.appendChild(el("div", "width:28px;height:24px;border:1px solid #1f7a9c;display:grid;place-items:center;color:#49d6ff;font-size:11px;", m[0]));
+  const txt = el("div");
+  txt.appendChild(el("div", "font-size:10px;color:#6fa3bd;", m[1]));
+  const val = el("div", "font-size:13px;font-weight:700;" + (i === 3 ? "color:#ff3b4e;" : ""));
+  txt.appendChild(val);
+  item.appendChild(txt);
+  bioList.appendChild(item);
+  bNodes[m[2]] = val;
+});
+bioSplit.appendChild(fpBox);
+bioSplit.appendChild(bioList);
+bioCard.appendChild(bioSplit);
+
+const descCard = el("div", panelCss);
+const descHdr = el("div", hdrCss);
+descHdr.appendChild(el("span", "", "DOSSIER OVERVIEW & ASSOCIATES"));
+descHdr.appendChild(el("span", "color:#1f7a9c;", "//"));
+descCard.appendChild(descHdr);
+const descBody = el("div", "font-size:12.5px;line-height:1.42;color:#b7dceb;");
+const ovP = el("p", "margin:0 0 8px 0;");
+const opP = el("p", "margin:0 0 8px 0;");
+const asP = el("p", "margin:0;");
+descBody.appendChild(ovP);
+descBody.appendChild(opP);
+descBody.appendChild(asP);
+descCard.appendChild(descBody);
+
+const assCard = el("div", panelCss);
+const assHdr = el("div", hdrCss);
+assHdr.appendChild(el("span", "", "INTELLIGENCE ASSESSMENT"));
+assHdr.appendChild(el("span", "color:#1f7a9c;", "//"));
+assCard.appendChild(assHdr);
