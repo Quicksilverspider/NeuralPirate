@@ -107,18 +107,17 @@
 </head>
 <body>
   <script>
-    function el(tag, cls, text) {
-      const node = document.createElement(tag);
-      if (cls) node.className = cls;
-      if (text !== undefined) node.textContent = text;
-      return node;
-    }
+    try {
+      function el(tag, cls, text) {
+        const node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
 
-    const profiles = [
-      {
-        docId: "IID-CC4487-3",
-        name: "SUBJECT ZERO",
-        realIdentity: "EXPUNGED",
-        designation: "ZR - 09",
-        species: "HUMAN",
-        gender: "MALE",
+      const profiles = [
+        {
+          docId: "IID-CC4487-3",
+          name: "SUBJECT ZERO",
+          realIdentity: "EXPUNGED",
+          designation: "ZR - 09",
