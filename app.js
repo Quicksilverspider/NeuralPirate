@@ -127,45 +127,71 @@ const seenV = el("div", "border-top:1px solid #103b52;padding-top:6px;font-size:
 asC.append(assV, dirV, seenV);
 r2.append(biC, ovC, asC);
 document.body.append(r1, r2);
-const WIKI_ARTICLES = {
-  "IID-PR1718-01": ["Blackbeard", "Flag_of_Blackbeard"],
-  "IID-PR1719-02": ["Benjamin_Hornigold", "Flying_Gang"],
-  "IID-PR1718-03": ["Stede_Bonnet", "Jolly_Roger"],
-  "IID-PR1720-04": ["Calico_Jack", "Flag_of_Calico_Jack"],
-  "IID-PR1695-05": ["Henry_Every", "Henry_Every"]
+const SEARCH_TERMS = {
+  "IID-PR1718-01": ["Blackbeard pirate", "pirate flag skull"],
+  "IID-PR1719-02": ["Woodes Rogers Nassau", "pirate ship 1718"],
+  "IID-PR1718-03": ["Stede Bonnet", "pirate sloop"],
+  "IID-PR1720-04": ["Calico Jack Rackham", "Jolly Roger cutlasses"],
+  "IID-PR1695-05": ["Henry Every pirate", "Mughal treasure ship"]
 };
+const apiCache = {};
 
-function fetchAndCacheWiki(im, fb, id, key, article) {
-  if (!article) { fb.textContent = "NO IMAGE"; setBox(im, fb, ""); return; }
-  fb.textContent = "FETCHING...";
+function fetchMetOrArchive(im, fb, id, term) {
+  if (!term) { fb.textContent = "NO IMAGE\n[CLICK TO ADD]"; setBox(im, fb, ""); return; }
+  if (apiCache[term]) { setBox(im, fb, apiCache[term]); return; }
+  fb.textContent = "SEARCHING...";
   setBox(im, fb, "");
-  fetch("https://wikipedia.org" + encodeURIComponent(article) + "&prop=pageimages&pithumbsize=400&format=json&origin=*")
+
+  fetch("https://metmuseum.org" + encodeURIComponent(term))
     .then(r => r.json())
     .then(d => {
-      const pages = d.query && d.query.pages ? Object.values(d.query.pages) : [];
-      const rawUrl = pages[0] && pages[0].thumbnail ? pages[0].thumbnail.source : "";
-      if (!rawUrl) throw new Error("No thumbnail");
-      const proxyUrl = "https://wsrv.nl" + encodeURIComponent(rawUrl);
+      if (!d.objectIDs || !d.objectIDs.length) throw new Error("No Met ID");
+      return fetch("https://metmuseum.org" + d.objectIDs[0]);
+    })
+    .then(r => r.json())
+    .then(obj => {
+      const url = obj.primaryImageSmall || obj.primaryImage;
+      if (!url) throw new Error("No Met URL");
+      apiCache[term] = url;
       if (getV(pirates[idx], "docId") === id) {
-        im.onerror = () => { fb.textContent = "NO IMAGE"; setBox(im, fb, ""); };
-        setBox(im, fb, proxyUrl);
+        im.onerror = () => { fb.textContent = "NO IMAGE\n[CLICK TO ADD]"; setBox(im, fb, ""); };
+        setBox(im, fb, url);
       }
     })
     .catch(() => {
-      if (getV(pirates[idx], "docId") === id) {
-        fb.textContent = "NO IMAGE";
-        setBox(im, fb, "");
-      }
+      fetch("https://archive.org" + encodeURIComponent(term + " AND mediatype:image") + "&fl[]=identifier&rows=1&output=json")
+        .then(r => r.json())
+        .then(d => {
+          const doc = d.response && d.response.docs && d.response.docs[0];
+          if (!doc) throw new Error("No IA doc");
+          const url = "https://archive.org" + doc.identifier;
+          apiCache[term] = url;
+          if (getV(pirates[idx], "docId") === id) {
+            im.onerror = () => { fb.textContent = "NO IMAGE\n[CLICK TO ADD]"; setBox(im, fb, ""); };
+            setBox(im, fb, url);
+          }
+        })
+        .catch(() => {
+          if (getV(pirates[idx], "docId") === id) {
+            fb.textContent = "NO IMAGE\n[CLICK TO ADD]";
+            setBox(im, fb, "");
+          }
+        });
     });
 }
 
-function loadWikiSummary(im, fb, id, key, article) {
+function loadMediaChain(im, fb, id, key, term) {
   const saved = localStorage.getItem(id + "_" + key);
   if (saved) { setBox(im, fb, saved); return; }
-  const ext = key === "flag" ? ".png" : ".jpg";
-  const localRepoPath = "images/" + id + "_" + key + ext;
-  im.onerror = () => fetchAndCacheWiki(im, fb, id, key, article);
-  setBox(im, fb, localRepoPath);
+  const exts = key === "flag" ? [".png", ".svg", ".jpg"] : [".jpg", ".png", ".webp"];
+  let step = 0;
+  function tryLocal() {
+    if (step >= exts.length) { fetchMetOrArchive(im, fb, id, term); return; }
+    const path = "images/" + id + "_" + key + exts[step++];
+    im.onerror = tryLocal;
+    setBox(im, fb, path);
+  }
+  tryLocal();
 }
 
 function render(i) {
@@ -190,9 +216,9 @@ function render(i) {
   assV.textContent = getV(p, "assessment");
   dirV.textContent = "DIRECTIVE: " + getV(p, "directive");
   seenV.textContent = "LAST INTERCEPT: " + getV(p, "lastDate") + " // " + getV(p, "lastCity");
-  const pair = WIKI_ARTICLES[id] || ["", ""];
-  loadWikiSummary(pImg, pFb, id, "portrait", pair[0]);
-  loadWikiSummary(flagImg, fFb, id, "flag", pair[1]);
+  const terms = SEARCH_TERMS[id] || ["", ""];
+  loadMediaChain(pImg, pFb, id, "portrait", terms[0]);
+  loadMediaChain(flagImg, fFb, id, "flag", terms[1]);
   idxV.textContent = "RECORD " + (idx + 1) + " OF " + pirates.length;
   navBtns.forEach((b, j) => { b.style.borderColor = j === idx ? "#49d6ff" : "#103b52"; b.style.background = j === idx ? "rgba(73,214,255,0.18)" : "rgba(7,18,32,0.9)"; b.style.color = j === idx ? "#fff" : "#6fa3bd"; });
 }
