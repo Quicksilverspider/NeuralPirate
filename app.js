@@ -48,7 +48,7 @@ const docTop = el("div", "font-size:11px;color:#6fa3bd;margin-bottom:4px;");
 hR.append(docTop, el("span", "border:1px solid #ff3b4e;background:rgba(255,59,78,0.22);color:#ff3b4e;padding:2px 10px;font-family:'Orbitron',sans-serif;font-weight:700;font-size:12px;", "TOP SECRET"));
 hdr.append(hL, hR);
 
-// 2. TOP CONTROLS (PREV / NEXT) & 3. PIRATE SELECTOR BUTTONS
+// 2. TOP CONTROLS & 3. PIRATE SELECTOR BAR
 const topCtrl = el("div", "display:flex;justify-content:space-between;align-items:center;padding:0 14px;border:1px solid #103b52;background:rgba(5,13,24,0.9);font-size:11px;color:#6fa3bd;");
 topCtrl.appendChild(el("div", "", "ARCHIVE NAVIGATION // SWIPE OR CLICK IMAGE TO BROWSE"));
 const fR = el("div", "display:flex;align-items:center;gap:10px;");
@@ -65,8 +65,7 @@ const pC = el("div", "background:rgba(7,18,32,0.92);border:1px solid #1f7a9c;pad
 pC.onclick = () => openPicker("portrait");
 const pImg = el("img", "width:100%;height:252px;object-fit:cover;border:1px solid #1f7a9c;filter:contrast(1.08) sepia(0.18);");
 pImg.referrerPolicy = "no-referrer";
-const pFb = el("div", "display:none;width:100%;height:252px;border:1px dashed #49d6ff;background:#071220;color:#49d6ff;place-items:center;text-align:center;font-size:12px;padding:10px;box-sizing:border-box;white-space:pre-line;", "NO PORTRAIT ON FILE\n[CLICK TO BROWSE]");
-pImg.onerror = () => setBox(pImg, pFb, "");
+const pFb = el("div", "display:none;width:100%;height:252px;border:1px dashed #49d6ff;background:#071220;color:#49d6ff;place-items:center;text-align:center;font-size:12px;padding:10px;box-sizing:border-box;white-space:pre-line;", "NO IMAGE");
 pC.append(pImg, pFb);
 
 const idC = el("div", P);
@@ -89,8 +88,7 @@ const flagWrap = el("div", "width:110px;height:66px;cursor:pointer;flex-shrink:0
 flagWrap.onclick = () => openPicker("flag");
 const flagImg = el("img", "width:110px;height:66px;object-fit:contain;background:#02060c;border:1px solid #1f7a9c;padding:3px;box-sizing:border-box;");
 flagImg.referrerPolicy = "no-referrer";
-const fFb = el("div", "display:none;width:110px;height:66px;border:1px dashed #49d6ff;background:#071220;color:#49d6ff;place-items:center;text-align:center;font-size:10px;box-sizing:border-box;white-space:pre-line;", "NO FLAG\n[CLICK]");
-flagImg.onerror = () => setBox(flagImg, fFb, "");
+const fFb = el("div", "display:none;width:110px;height:66px;border:1px dashed #49d6ff;background:#071220;color:#49d6ff;place-items:center;text-align:center;font-size:10px;box-sizing:border-box;white-space:pre-line;", "NO IMAGE");
 flagWrap.append(flagImg, fFb);
 const orgWrap = el("div"), orgV = el("div", "font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;color:#49d6ff;");
 orgWrap.append(el("div", "font-size:10px;color:#6fa3bd;", "ORGANIZATION & ENSIGN"), orgV);
@@ -136,24 +134,38 @@ const WIKI_ARTICLES = {
   "IID-PR1720-04": ["Calico_Jack", "Flag_of_Calico_Jack"],
   "IID-PR1695-05": ["Henry_Every", "Henry_Every"]
 };
-const wikiCache = {};
+
+function fetchAndCacheWiki(im, fb, id, key, article) {
+  if (!article) { fb.textContent = "NO IMAGE"; setBox(im, fb, ""); return; }
+  fb.textContent = "FETCHING...";
+  setBox(im, fb, "");
+  fetch("https://wikipedia.org" + encodeURIComponent(article) + "&prop=pageimages&pithumbsize=400&format=json&origin=*")
+    .then(r => r.json())
+    .then(d => {
+      const pages = d.query && d.query.pages ? Object.values(d.query.pages) : [];
+      const rawUrl = pages[0] && pages[0].thumbnail ? pages[0].thumbnail.source : "";
+      if (!rawUrl) throw new Error("No thumbnail");
+      const proxyUrl = "https://wsrv.nl" + encodeURIComponent(rawUrl);
+      if (getV(pirates[idx], "docId") === id) {
+        im.onerror = () => { fb.textContent = "NO IMAGE"; setBox(im, fb, ""); };
+        setBox(im, fb, proxyUrl);
+      }
+    })
+    .catch(() => {
+      if (getV(pirates[idx], "docId") === id) {
+        fb.textContent = "NO IMAGE";
+        setBox(im, fb, "");
+      }
+    });
+}
 
 function loadWikiSummary(im, fb, id, key, article) {
   const saved = localStorage.getItem(id + "_" + key);
   if (saved) { setBox(im, fb, saved); return; }
-  if (!article) { setBox(im, fb, ""); return; }
-  if (wikiCache[article]) { setBox(im, fb, wikiCache[article]); return; }
-  setBox(im, fb, "");
-  fetch("https://wikipedia.org" + encodeURIComponent(article))
-    .then(r => r.json())
-    .then(d => {
-      const url = d && d.thumbnail && d.thumbnail.source ? d.thumbnail.source : "";
-      if (url) {
-        wikiCache[article] = url;
-        if (getV(pirates[idx], "docId") === id) setBox(im, fb, url);
-      }
-    })
-    .catch(() => setBox(im, fb, ""));
+  const ext = key === "flag" ? ".png" : ".jpg";
+  const localRepoPath = "images/" + id + "_" + key + ext;
+  im.onerror = () => fetchAndCacheWiki(im, fb, id, key, article);
+  setBox(im, fb, localRepoPath);
 }
 
 function render(i) {
@@ -203,3 +215,4 @@ fetch("pirates.xml").then(r => r.text()).then(t => {
   });
   render(0);
 }).catch(() => { ovP.textContent = "ERROR: Unable to load pirates.xml"; });
+// END OF APP.JS
