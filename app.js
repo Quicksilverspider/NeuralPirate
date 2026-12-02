@@ -1,17 +1,19 @@
 let pirates = [];
 let idx = 0;
 let startX = 0;
+let navBtns = [];
+
+function getVal(node, key) {
+  if (node.hasAttribute(key)) return node.getAttribute(key).trim();
+  const child = node.getElementsByTagName(key)[0];
+  return child ? child.textContent.trim() : "";
+}
 
 function el(tag, css, text) {
   const n = document.createElement(tag);
   if (css) n.style.cssText = css;
   if (text !== undefined) n.textContent = text;
   return n;
-}
-
-function textOf(node, tag) {
-  const target = node.getElementsByTagName(tag)[0];
-  return target ? target.textContent.trim() : "";
 }
 
 const panelCss = "background:rgba(7,18,32,0.92);border:1px solid #1f7a9c;padding:12px 14px;";
@@ -162,7 +164,7 @@ descHdr.appendChild(el("span", "", "DOSSIER OVERVIEW & ASSOCIATES"));
 descHdr.appendChild(el("span", "color:#1f7a9c;", "//"));
 descCard.appendChild(descHdr);
 const descBody = el("div", "font-size:12.5px;line-height:1.42;color:#b7dceb;");
-const ovP = el("p", "margin:0 0 8px 0;");
+const ovP = el("p", "margin:0 0 8px 0;", "Loading pirates.xml...");
 const opP = el("p", "margin:0 0 8px 0;");
 const asP = el("p", "margin:0;");
 descBody.appendChild(ovP);
@@ -173,5 +175,3 @@ descCard.appendChild(descBody);
 const assCard = el("div", panelCss);
 const assHdr = el("div", hdrCss);
 assHdr.appendChild(el("span", "", "INTELLIGENCE ASSESSMENT"));
-assHdr.appendChild(el("span", "color:#1f7a9c;", "//"));
-assCard.appendChild(assHdr);
