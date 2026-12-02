@@ -1,7 +1,3 @@
-window.onerror = function(msg, url, line) {
-  document.body.innerHTML = "<pre style='color:#ff3b4e;padding:20px;font-size:16px;'>JS ERROR: " + msg + " (Line " + line + ")</pre>";
-};
-
 let pirates = [], idx = 0, startX = 0, navBtns = [], activeTarget = null;
 const P = "background:rgba(7,18,32,0.92);border:1px solid #1f7a9c;padding:12px 14px;";
 const H = "display:flex;justify-content:space-between;border-bottom:1px solid #103b52;padding-bottom:4px;margin-bottom:8px;font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:1.8px;color:#49d6ff;font-weight:700;";
@@ -42,7 +38,6 @@ const setBox = (im, fb, src) => {
   fb.style.display = "none"; im.style.display = "block"; im.src = src;
 };
 
-// HEADER
 const hdr = el("div", P + "display:flex;align-items:center;justify-content:space-between;padding:10px 18px;");
 const hL = el("div", "display:flex;align-items:center;gap:16px;");
 hL.appendChild(el("div", "width:50px;height:50px;border:2px solid #49d6ff;border-radius:50%;display:grid;place-items:center;font-family:'Orbitron',sans-serif;font-weight:800;color:#49d6ff;", "IID"));
@@ -55,7 +50,6 @@ hR.append(docTop, el("span", "border:1px solid #ff3b4e;background:rgba(255,59,78
 hdr.append(hL, hR);
 document.body.appendChild(hdr);
 
-// TOP ROW
 const r1 = el("div", "display:grid;grid-template-columns:240px 1fr 330px;gap:10px;");
 const pC = el("div", "background:rgba(7,18,32,0.92);border:1px solid #1f7a9c;padding:8px;cursor:pointer;");
 pC.onclick = () => openPicker("portrait");
@@ -64,7 +58,6 @@ pImg.referrerPolicy = "no-referrer";
 const pFb = el("div", "display:none;width:100%;height:252px;border:1px dashed #49d6ff;background:#071220;color:#49d6ff;place-items:center;text-align:center;font-size:12px;padding:10px;box-sizing:border-box;white-space:pre-line;", "NO PORTRAIT ON FILE\n[CLICK TO BROWSE]");
 pImg.onerror = () => setBox(pImg, pFb, "");
 pC.append(pImg, pFb);
-
 const idC = el("div", P);
 idC.appendChild(el("div", H, "SUBJECT IDENTIFICATION ///"));
 const nameEl = el("div", "font-family:'Orbitron',sans-serif;font-size:21px;font-weight:800;color:#fff;margin-bottom:4px;");
@@ -99,7 +92,6 @@ afC.append(flagBox, el("div", "font-size:10px;color:#6fa3bd;", "OPERATIONS"), op
 r1.append(pC, idC, afC);
 document.body.appendChild(r1);
 
-// MIDDLE ROW
 const r2 = el("div", "display:grid;grid-template-columns:330px 1fr 330px;gap:10px;");
 const biC = el("div", P);
 biC.appendChild(el("div", H, "BIOMETRIC DATA //"));
@@ -127,7 +119,6 @@ asC.append(assV, dirV, seenV);
 r2.append(biC, ovC, asC);
 document.body.appendChild(r2);
 
-// NAV & FOOTER
 const navBar = el("div", "display:flex;gap:10px;");
 const ftr = el("div", "display:flex;justify-content:space-between;align-items:center;padding:0 14px;border:1px solid #103b52;background:rgba(5,13,24,0.9);font-size:11px;color:#6fa3bd;");
 ftr.appendChild(el("div", "", "IMPERIAL INTELLIGENCE DIRECTORATE // SWIPE OR CLICK IMAGE TO BROWSE"));
@@ -155,3 +146,36 @@ function render(i) {
   thrV.textContent = getV(p, "threat");
   const bars = parseInt(getV(p, "threatBars") || "5", 10);
   barsB.innerHTML = "";
+  for (let b = 0; 10 > b; b++) barsB.appendChild(el("span", "display:inline-block;width:10px;height:16px;background:" + (bars > b ? "#ff3b4e" : "rgba(255,59,78,0.18)") + ";border:1px solid rgba(255,59,78,0.45);"));
+  bKeys.forEach(k => bNodes[k].textContent = getV(p, k));
+  ovP.textContent = getV(p, "overview");
+  opP.textContent = "KEY OPS: " + getV(p, "operations");
+  asP.textContent = "ASSOCIATES: " + getV(p, "associates");
+  assV.textContent = getV(p, "assessment");
+  dirV.textContent = "DIRECTIVE: " + getV(p, "directive");
+  seenV.textContent = "LAST INTERCEPT: " + getV(p, "lastDate") + " // " + getV(p, "lastCity");
+  setBox(pImg, pFb, mediaSrc(id, "portrait", getV(p, "imgFile")));
+  setBox(flagImg, fFb, mediaSrc(id, "flag", getV(p, "flagFile")));
+  idxV.textContent = "RECORD " + (idx + 1) + " OF " + pirates.length;
+  navBtns.forEach((b, j) => { b.style.borderColor = j === idx ? "#49d6ff" : "#103b52"; b.style.background = j === idx ? "rgba(73,214,255,0.18)" : "rgba(7,18,32,0.9)"; b.style.color = j === idx ? "#fff" : "#6fa3bd"; });
+}
+
+prevB.onclick = () => render(idx - 1);
+nextB.onclick = () => render(idx + 1);
+document.onkeydown = e => { if (e.key === "ArrowLeft") render(idx - 1); if (e.key === "ArrowRight") render(idx + 1); };
+document.ontouchstart = e => { startX = e.touches[0].clientX; };
+document.ontouchend = e => { const dx = e.changedTouches[0].clientX - startX; if (Math.abs(dx) > 50) render(0 > dx ? idx + 1 : idx - 1); };
+
+fetch("pirates.xml").then(r => r.text()).then(t => {
+  const doc = new DOMParser().parseFromString(t, "text/html");
+  pirates = Array.from(doc.querySelectorAll(".pirate"));
+  navBar.innerHTML = "";
+  navBtns = pirates.map((p, i) => {
+    const b = el("button", "flex:1;border:1px solid #103b52;background:rgba(7,18,32,0.9);color:#6fa3bd;font-family:'Orbitron',sans-serif;font-size:11px;font-weight:700;cursor:pointer;padding:6px 8px;", getV(p, "designation") + " // " + getV(p, "name").split(" ")[0]);
+    b.onclick = () => render(i);
+    navBar.appendChild(b);
+    return b;
+  });
+  render(0);
+}).catch(() => { ovP.textContent = "ERROR: Unable to load pirates.xml"; });
+// END OF APP.JS
