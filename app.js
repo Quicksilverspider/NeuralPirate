@@ -6,32 +6,53 @@ const getV = (node, k) => node.getAttribute("data-" + k) || "";
 
 document.body.style.cssText += "display:grid;grid-template-rows:auto auto auto 48px 34px;gap:10px;border:1px solid #103b52;";
 
-// Hidden file input for tap-to-browse image replacement
-const fileInput = el("input", "display:none;");
+// Mobile-safe off-screen file input for tap-to-browse image replacement
+const fileInput = el("input", "position:fixed;left:-9999px;top:0;opacity:0;width:1px;height:1px;");
 fileInput.type = "file";
 fileInput.accept = "image/*";
 document.body.appendChild(fileInput);
 
+function compressAndSave(file, storageKey, callback) {
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 600;
+      let w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+        else { w = Math.round(w * maxDim / h); h = maxDim; }
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+      const compressed = canvas.toDataURL("image/jpeg", 0.82);
+      try { localStorage.setItem(storageKey, compressed); } catch (_) {}
+      callback(compressed);
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
 fileInput.onchange = e => {
   const file = e.target.files[0];
   if (!file || !activePickerTarget || !pirates.length) return;
-  const reader = new FileReader();
-  reader.onload = ev => {
-    const dataUrl = ev.target.result;
-    const docId = getV(pirates[idx], "docId");
-    try { localStorage.setItem(docId + "_" + activePickerTarget, dataUrl); } catch (_) {}
-    if (activePickerTarget === "portrait") {
+  const docId = getV(pirates[idx], "docId");
+  const target = activePickerTarget;
+  compressAndSave(file, docId + "_" + target, dataUrl => {
+    if (target === "portrait") {
       pFallback.style.display = "none";
       pImg.style.display = "block";
       pImg.src = dataUrl;
     }
-    if (activePickerTarget === "flag") {
+    if (target === "flag") {
       fFallback.style.display = "none";
       flagImg.style.display = "block";
       flagImg.src = dataUrl;
     }
-  };
-  reader.readAsDataURL(file);
+  });
   fileInput.value = "";
 };
 
@@ -60,8 +81,10 @@ const r1 = el("div", "display:grid;grid-template-columns:240px 1fr 330px;gap:10p
 const pC = el("div", "background:rgba(7,18,32,0.92);border:1px solid #1f7a9c;padding:8px;cursor:pointer;");
 pC.onclick = () => openPicker("portrait");
 const pImg = el("img", "width:100%;height:252px;object-fit:cover;border:1px solid #1f7a9c;filter:contrast(1.08) sepia(0.18);");
+pImg.referrerPolicy = "no-referrer";
 const pFallback = el("div", "display:none;width:100%;height:252px;border:1px dashed #49d6ff;background:#071220;color:#49d6ff;place-items:center;text-align:center;font-size:12px;padding:10px;box-sizing:border-box;", "NO PORTRAIT ON FILE\n[TAP TO BROWSE]");
 pFallback.style.whiteSpace = "pre-line";
+pImg.onerror = () => { pImg.style.display = "none"; pFallback.style.display = "grid"; };
 pC.append(pImg, pFallback);
 
 const idC = el("div", P);
@@ -85,13 +108,15 @@ const flagBox = el("div", "display:flex;align-items:center;gap:12px;margin-botto
 const flagWrap = el("div", "width:110px;height:66px;cursor:pointer;flex-shrink:0;");
 flagWrap.onclick = () => openPicker("flag");
 const flagImg = el("img", "width:110px;height:66px;object-fit:contain;background:#02060c;border:1px solid #1f7a9c;padding:3px;box-sizing:border-box;");
+flagImg.referrerPolicy = "no-referrer";
 const fFallback = el("div", "display:none;width:110px;height:66px;border:1px dashed #49d6ff;background:#071220;color:#49d6ff;place-items:center;text-align:center;font-size:10px;box-sizing:border-box;", "NO FLAG\n[TAP]");
 fFallback.style.whiteSpace = "pre-line";
+flagImg.onerror = () => { flagImg.style.display = "none"; fFallback.style.display = "grid"; };
 flagWrap.append(flagImg, fFallback);
 
 const orgWrap = el("div");
 const orgV = el("div", "font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;color:#49d6ff;");
-orgWrap.append(el("div", "font-size:10px;color:#6fa3bd;", "ORGANIZATION & ENSIGN"), orgV);
+orgWrap.appendChild(el("div", "font-size:10px;color:#6fa3bd;", "ORGANIZATION & ENSIGN"), orgV);
 flagBox.append(flagWrap, orgWrap);
 
 const opsV = el("div", "font-size:12px;margin-bottom:6px;");
@@ -137,41 +162,18 @@ const navBar = el("div", "display:flex;gap:10px;");
 const ftr = el("div", "display:flex;justify-content:space-between;align-items:center;padding:0 14px;border:1px solid #103b52;background:rgba(5,13,24,0.9);font-size:11px;color:#6fa3bd;");
 ftr.appendChild(el("div", "", "IMPERIAL INTELLIGENCE DIRECTORATE // SWIPE OR TAP IMAGE TO BROWSE"));
 const fR = el("div", "display:flex;align-items:center;gap:10px;");
-const prevB = el("button", "background:rgba(73,214,255,0.12);border:1px solid #49d6ff;color:#49d6ff;padding:2px 10px;cursor:pointer;", "< PREV");
-const pageI = el("span", "color:#d8f3ff;font-weight:700;", "PAGE 01 / 05");
-const nextB = el("button", "background:rgba(73,214,255,0.12);border:1px solid #49d6ff;color:#49d6ff;padding:2px 10px;cursor:pointer;", "NEXT >");
-prevB.onclick = () => goPirate(idx - 1);
-nextB.onclick = () => goPirate(idx + 1);
-fR.append(prevB, pageI, nextB);
+const prevB = el("button", "background:#071220;border:1px solid #1f7a9c;color:#49d6ff;padding:4px 10px;cursor:pointer;font-family:'Share Tech Mono',monospace;", "< PREV");
+const idxV = el("span", "color:#fff;font-weight:700;");
+const nextB = el("button", "background:#071220;border:1px solid #1f7a9c;color:#49d6ff;padding:4px 10px;cursor:pointer;font-family:'Share Tech Mono',monospace;", "NEXT >");
+fR.append(prevB, idxV, nextB);
 ftr.appendChild(fR);
 document.body.append(navBar, ftr);
 
-function goPirate(n) {
-  if (!pirates.length) return;
-  idx = (n + pirates.length) % pirates.length;
-  const p = pirates[idx];
-  const docId = getV(p, "docId");
-  const base = "https://" + "commons.wikimedia.org/wiki/Special:FilePath/";
+function wikiUrl(file) {
+  return file ? "https://wikimedia.org" + encodeURIComponent(file) + "?width=400" : "";
+}
 
-  const savedPortrait = localStorage.getItem(docId + "_portrait");
-  const savedFlag = localStorage.getItem(docId + "_flag");
-
-  pFallback.style.display = "none";
-  pImg.style.display = "block";
-  pImg.onerror = () => { pImg.style.display = "none"; pFallback.style.display = "grid"; };
-  pImg.src = savedPortrait || (base + getV(p, "imgFile"));
-
-  fFallback.style.display = "none";
-  flagImg.style.display = "block";
-  flagImg.onerror = () => { flagImg.style.display = "none"; fFallback.style.display = "grid"; };
-  flagImg.src = savedFlag || (base + getV(p, "flagFile") + "?width=220");
-
-  docTop.textContent = docId;
-  nameEl.textContent = getV(p, "name");
-  aliasEl.textContent = "ALIAS: " + getV(p, "alias");
-  kvKeys.forEach(k => kvNodes[k].textContent = getV(p, k));
-  orgV.textContent = getV(p, "org");
-  opsV.textContent = getV(p, "ops");
-  terV.textContent = getV(p, "territory");
-  thrV.textContent = getV(p, "threat");
-  bKeys.forEach(k => bNodes[k].textContent = getV(p, k));
+function loadMedia(imgEl, fbEl, storageKey, fileName) {
+  const saved = localStorage.getItem(storageKey);
+  if (saved) {
+    fbEl.style.display = "none";
