@@ -3,7 +3,7 @@ let pirates = [], idx = 0, startX = 0, navBtns = [], activeTarget = null;
 const P = "background:rgba(7,18,32,0.92);border:1px solid #1f7a9c;padding:12px 14px;";
 const H = "display:flex;justify-content:space-between;border-bottom:1px solid #103b52;padding-bottom:4px;margin-bottom:8px;font-family:'Orbitron',sans-serif;font-size:12px;letter-spacing:1.8px;color:#49d6ff;font-weight:700;";
 const el = (t, s, txt) => { const n = document.createElement(t); if (s) n.style.cssText = s; if (txt !== undefined) n.textContent = txt; return n; };
-const getV = (n, k) => n.getAttribute("data-" + k) || "";
+const getV = (n, k) => n.getAttribute("data-" + k) || n.getAttribute("data-" + k.toLowerCase()) || "";
 
 document.body.style.cssText += "display:grid;grid-template-rows:auto 36px 44px auto auto;gap:10px;border:1px solid #103b52;";
 
@@ -23,11 +23,7 @@ fileInput.onchange = e => {
       c.width = img.width * sc; c.height = img.height * sc;
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
       const url = c.toDataURL("image/jpeg", 0.8);
-      const p = pirates[idx], id = getV(p, "docId");
-      p.setAttribute(activeTarget === "portrait" ? "data-imgFile" : "data-flagFile", url);
-      try { localStorage.setItem(id + "_" + activeTarget, url); } catch (_) {}
-      setBox(activeTarget === "portrait" ? pImg : flagImg, activeTarget === "portrait" ? pFb : fFb, url);
-      if (activeTarget === "portrait") syncFaceStatus(true);
+      applyChosenUrl(url);
     };
     img.src = ev.target.result;
   };
@@ -170,6 +166,7 @@ function syncFaceStatus(hasImg) {
 
 function applyChosenUrl(url) {
   const p = pirates[idx], id = getV(p, "docId");
+  p.removeAttribute("data-imgfile"); p.removeAttribute("data-flagfile");
   p.setAttribute(activeTarget === "portrait" ? "data-imgFile" : "data-flagFile", url);
   try { localStorage.setItem(id + "_" + activeTarget, url); } catch (_) {}
   setBox(activeTarget === "portrait" ? pImg : flagImg, activeTarget === "portrait" ? pFb : fFb, url);
@@ -185,18 +182,17 @@ function addThumb(src, label) {
   mGrid.appendChild(card);
 }
 
-window.handleWikiJsonp = d => Object.values((d && d.query && d.query.pages) || {}).forEach(pg => { if (pg.thumbnail && pg.thumbnail.source) addThumb(pg.thumbnail.source, "WIKIPEDIA"); });
-window.handleCommonsJsonp = d => Object.values((d && d.query && d.query.pages) || {}).forEach(pg => { const u = pg.imageinfo && pg.imageinfo[0] && (pg.imageinfo[0].thumburl || pg.imageinfo[0].url); if (u) addThumb(u, "COMMONS"); });
-
 function searchAllOnlineSources(q) {
   mGrid.innerHTML = "";
   if (!q) return;
-  const s1 = document.createElement("script");
-  s1.src = "https://wikipedia.org" + encodeURIComponent(q) + "&gsrlimit=8&prop=pageimages&pithumbsize=400&format=json&callback=handleWikiJsonp";
-  const s2 = document.createElement("script");
-  s2.src = "https://wikimedia.org" + encodeURIComponent(q) + "&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=400&format=json&callback=handleCommonsJsonp";
-  document.body.append(s1, s2);
-  fetch("https://metmuseum.org" + encodeURIComponent(q)).then(r => r.json()).then(d => (d.objectIDs || []).slice(0, 4).forEach(oid => fetch("https://metmuseum.org" + oid).then(r => r.json()).then(o => { if (o.primaryImageSmall) addThumb(o.primaryImageSmall, "MET MUSEUM"); }))).catch(() => {});
+  fetch("https://wikipedia.org" + encodeURIComponent(q) + "&gsrlimit=8&prop=pageimages&pithumbsize=400&format=json&origin=*")
+    .then(r => r.json()).then(d => Object.values((d.query && d.query.pages) || {}).forEach(pg => { if (pg.thumbnail && pg.thumbnail.source) addThumb(pg.thumbnail.source, "WIKIPEDIA"); })).catch(() => {});
+  fetch("https://wikimedia.org" + encodeURIComponent(q) + "&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=400&format=json&origin=*")
+    .then(r => r.json()).then(d => Object.values((d.query && d.query.pages) || {}).forEach(pg => { const u = pg.imageinfo && pg.imageinfo[0] && (pg.imageinfo[0].thumburl || pg.imageinfo[0].url); if (u) addThumb(u, "COMMONS"); })).catch(() => {});
+  fetch("https://metmuseum.org" + encodeURIComponent(q))
+    .then(r => r.json()).then(d => (d.objectIDs || []).slice(0, 4).forEach(oid => fetch("https://metmuseum.org" + oid).then(r => r.json()).then(o => { if (o.primaryImageSmall) addThumb(o.primaryImageSmall, "MET MUSEUM"); }))).catch(() => {});
+  fetch("https://artic.edu" + encodeURIComponent(q) + "&fields=id,title,image_id&limit=4")
+    .then(r => r.json()).then(d => (d.data || []).forEach(a => { if (a.image_id) addThumb("https://artic.edu" + a.image_id + "/full/400,/0/default.jpg", "ART INST. CHICAGO"); })).catch(() => {});
 }
 
 openPicker = target => {
@@ -208,7 +204,7 @@ openPicker = target => {
   searchAllOnlineSources(defaultQ);
 };
 mSearchBtn.onclick = () => searchAllOnlineSources(mQuery.value);
-mGoogleBtn.onclick = () => { const p = new URLSearchParams(); p.set("tbm", "isch"); p.set("q", mQuery.value); window.open("https://google.com?" + p.toString(), "_blank"); };
+mGoogleBtn.onclick = () => { const u = new URL("https://google.com"); u.pathname = "/search"; u.searchParams.set("tbm", "isch"); u.searchParams.set("q", mQuery.value); window.open(u.toString(), "_blank"); };
 mQuery.onkeydown = e => { if (e.key === "Enter") searchAllOnlineSources(mQuery.value); };
 mPcBtn.onclick = () => { modal.style.display = "none"; fileInput.click(); };
 
